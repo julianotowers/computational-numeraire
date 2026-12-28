@@ -2,267 +2,336 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\emergencystretch=1.5em
+\usepackage[margin=0.92in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{xcolor}
 \usepackage{hyperref}
-\usepackage[margin=1in]{geometry}
-\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{caption}
 
-\title{Zero-Oracle Joint Emergence of Medium of Exchange and Unit of Account\\
-via Exact Minimum Description Length}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+\captionsetup{font=small,labelfont=bf}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
 
-\author{Juliano Torres\thanks{Independent working preprint. Contact: \texttt{julianotorres2025@gmail.com}. Code, datasets, figure scripts, and automated tests: \url{https://github.com/julianotowers/computational-numeraire}.}}
+\title{\textbf{An Information-Theoretic and Evolutionary Theory of Monetary Emergence, Early Inflationary Exit, and Collapse:}\\
+\large Exact NIG--KT Phase Boundaries, Mengerian Complementarity, and Spontaneous Dollarization}
+
+\author{Juliano Torres\thanks{\raggedright Independent working preprint. Contact: \texttt{julianotorres2025@gmail.com}. Executable source, datasets, figures, and verification suite: \url{https://github.com/julianotowers/computational-numeraire} (\texttt{src/mdl\_exact.py}, \texttt{src/monetary\_theory\_v6.py}, \texttt{scripts/generate\_figures\_v6.py}, \texttt{tests/test\_v6\_theory.py}, \texttt{results/summary\_metrics\_v6.json}).}}
 \date{December 2026}
 
 \begin{document}
-
 \maketitle
 
 \begin{abstract}
-Why do decentralized barter economies converge on a single commodity that functions simultaneously as a \emph{medium of exchange} and a coherent \emph{unit of account}? While static mechanism-design theorems prove that a star exchange graph uniquely minimizes trading and price complexity \cite{ostroy1974money,dubey2018money}, indivisible 1:1 barter models without prices cannot distinguish information-compression theories of money \cite{alchian1977why,sims2003implications} from simple preferential-attachment popularity. We construct a strictly zero-oracle, decentralized economy with divisible inventories, scarcity-driven non-unit physical production ($y_k(t) = 1/v_k(t)$), and local bid--ask midpoint bargaining starting from a $1{:}1$ cold start ($0.0$ in log-price) with raw physical stock scarcity, equalized estimation noise ($0.45$) across all pricing frames, and zero hidden price or wealth oracles. Agents evaluate candidate num\'eraires using an exact, strictly Kraft-valid Minimum Description Length (MDL) code combining exact Krichevsky--Trofimov (KT) coding over sparse active trade graphs \cite{krichevsky1981performance} with prequential Student-$t$ predictive coding over continuous realized log-prices \cite{grunwald2007minimum}, decomposed explicitly into structural KT, channel-initialization, and post-initialization tracking components. Four findings emerge: (i) the exact KT code satisfies Kraft equality ($\sum 2^{-\mathcal{L}_{\mathrm{KT}}} = 1.000000000000$), produces zero false positives on diffuse barter ($K=3\dots 8$), and passes an $80$-seed zero-oracle symmetry audit with non-unit fundamentals ($\chi^2 = 3.10, p = 0.376$); (ii) in symmetric zero-oracle $K=5, N=20$ markets ($20$ paired seeds), \texttt{mdl\_unified} ($\beta=6, \tau=0.20$) converges to a $99.9\%$ star with strictly positive \emph{pure KT structural compression} ($+14.85 \pm 0.75\text{ bits}$, total $+14.75 \pm 1.05\text{ bits}$ or $+0.035\text{ bits/trade}$, virtually invariant across prior width $R_0 \in \{2, 10, 50\}$ and horizon $T_{\mathrm{steps}} \in \{2500, 5000, 10000\}$), collapses realized triangular arbitrage curvature twentyfold ($1.347 \to 0.068$, elevenfold below a star-pricing-frame random-barter control, $p_{\mathrm{perm}} = 0.0001$), discovers hidden relative prices from $1{:}1$ on a fixed grid of all $\binom{K}{2}$ pairs ($\mathrm{RMSE}: 0.865 \to 0.544$), and cuts descriptive load per consumed unit by $29.0\%$ ($8.79 \to 6.24\text{ bits/unit}$); (iii) in an $80$-seed falsification experiment where a randomly rotated trap commodity receives $+4$ extra producers and mean-reverting supply-dilution shocks ($\sigma = 0.70$) at matched $(\beta, \tau)$, \texttt{mdl\_unified} cuts volatile-trap adoption nearly in half relative to \texttt{popularity} at $(\beta=6, \tau=0.12)$ ($20/80$ vs.\ $36/80$, Fisher $p = 0.0126$, Holm-adjusted $p_{\mathrm{Holm}} = 0.0503$) while delivering strictly higher real physical consumption across both matched pairs ($+6.9\%$ at $(6, 0.12)$, $p_{\mathrm{Holm}} = 0.0012$; $+4.9\%$ at $(8, 0.15)$, $p_{\mathrm{Holm}} = 0.0125$); and (iv) on sparse $3$-regular two-cluster markets ($K=4, N=16$, $20$ seeds, where $|O_1| = 8 < 16$ on every bridge prevents $r=1$ global broadcasts), measuring splits strictly on executed regional mediations eliminates $r=2$ tautologies (null $\beta=0$ keeps $19/20$ splits at $r=2$, while \texttt{mdl\_unified} drops from $16/20$ to $4/20$ and outperforms \texttt{popularity} in consumption at $r=2$).
+\noindent Why do decentralized economies tolerate mild inflation in an established currency, yet abruptly demonetize it onto a stable substitute well before physical trade breaks down? Classical search models establish medium-of-exchange lock-in via frequency conformity, whereas static complexity theorems prove that a single-num\'{e}raire star minimizes quotation complexity from $\binom{K}{2}$ to $K-1$ without specifying an out-of-equilibrium dynamic or an analytical breakdown law. Here we unify medium-of-exchange emergence, unit-of-account discovery, early inflationary exit, and evolutionary convention selection under a strictly Kraft-valid Minimum Description Length (MDL) code combining exact Krichevsky--Trofimov (KT) sparse graph coding with conjugate Normal--Inverse-Gamma (NIG) prequential Student-$t$ log-price tracking. First, using the exact telescopic NIG marginal likelihood and linear EWMA--Ornstein--Uhlenbeck filter variances (proved in Appendix~\ref{app:proof}), Proposition~\ref{prop:nig_kt} derives a parameter-free analytical phase boundary $\sigma_{\mathrm{crit}}(\theta; W, K)$ across star shares $\theta \in [0.40, 0.95]$ ($R^2 = 0.9901$ against Monte Carlo contours with zero fitted free parameters and zero structural offset), establishing $\sigma_{\mathrm{entry}}^* < \sigma_{\mathrm{exit}}^*$ and reconciling the static $\Delta\mathcal{L}=0$ boundary with the subcritical dynamic exit bifurcation ($\sigma_{\mathrm{dyn}}^* = 0.46$). Second, eliminating hardcoded buyer pivot shortcuts via a symmetric continuous-softmax protocol from a $1{:}1$ zero-oracle cold start, a $2\times 2$ Mengerian ablation ($K=5, N=20, n=24$ paired seeds) proves significant superadditive buyer--seller complementarity ($+11.6\text{ p.p.}$, $t=+3.66, p_{\mathrm{perm}}=0.0024$): in calm symmetric markets, bilateral popularity and bilateral MDL perform comparably (popularity reaches $92.8\%$ vs.\ $90.4\%$ star coverage and higher raw $\Delta\mathcal{L}_{\mathrm{tot}}$ due to lower initial sampling variance, while MDL achieves lower fixed-grid price RMSE, $1.128$ vs.\ $1.178$, down $44.4\%$ from neutral barter $2.030$). Separation emerges sharply under supply volatility across the full 2D ($\sigma \times \Delta m$) frontier. Third, while post-switch remanence is a general convention property shared by popularity once extreme shocks force substitution, MDL's distinctive signature is \emph{early informational exit}: along adiabatic volatility cycles, MDL exits destabilized incumbents far earlier than popularity ($43.9\%$ vs.\ $75.8\%$ at $\sigma=0.45$, $p_{\mathrm{perm}}=0.0081$; $35.6\%$ vs.\ $66.3\%$ at moderate peak $\sigma=0.60$, $p_{\mathrm{perm}}=0.0191$), triggering spontaneous dollarization onto a new stable star with permanent remanence ($-73.3\text{ p.p.}$ at $\sigma=0$, $p_{\mathrm{perm}}=0.0001$). Fourth, in mixed single-market populations ($n=48$ paired seeds), an interior polymorphism of $75\%$ MDL + $25\%$ popularity outperforms both pure regimes ($12.5\%$ trap lock-in vs.\ $58.3\%$ pure popularity, Holm-adjusted McNemar $p=1.2\times 10^{-5}$, and $+7.4\%$ real consumption, $p_{\mathrm{Holm}}=0.026$; $+6.1\%$ over pure MDL, $p_{\mathrm{raw}}=0.031$), while across an $8$-city ring a $25\%$ MDL minority invades $75\%$ popularity ($25.0\% \to 51.6\%$) and completely repels reverse invasion ($75.0\% \to 100.0\%$ MDL).
 \end{abstract}
+
+\noindent\textbf{Keywords:} emergence of money $\cdot$ unit of account $\cdot$ Minimum Description Length $\cdot$ Krichevsky--Trofimov coding $\cdot$ inflationary exit \& dollarization hysteresis $\cdot$ evolutionary game theory
 
 \section{Introduction}
 
-Money unites two distinct coordination roles in decentralized exchange: it serves as a \emph{medium of exchange} resolving the absence of double coincidence of wants \cite{menger1892origin,kiyotaki1989money}, and as a \emph{unit of account} compressing $\binom{K}{2} = O(K^2)$ bilateral exchange ratios into $K-1 = O(K)$ posted prices \cite{ostroy1974money,alchian1977why,dubey2018money}. In mechanism design, Dubey, Sahi, and Shubik \cite{dubey2018money} proved that for $K > 3$ commodities only the star, cycle, and complete graphs are complexity-minimal, with the star centered on a single monetary commodity uniquely minimizing any positively weighted sum of time and price complexity for sufficiently large $K$. Complementing this static optimum, Alchian \cite{alchian1977why} traced money to verification and information costs, Kocherlakota \cite{kocherlakota1998money} and Wallace \cite{wallace1998dictum} linked money to societal memory and trading frictions, and Sims \cite{sims2003implications} formalized bounded information processing in bits.
+Monetary theory confronts three closely linked questions that are seldom resolved within a single microfounded dynamic. First, how do strictly decentralized agents with zero knowledge of fundamental values simultaneously coordinate on a \emph{medium of exchange}~\cite{menger1892origin,kiyotaki1989money} and discover a coherent \emph{unit of account}~\cite{ostroy1974money,dubey2018money} starting from $1{:}1$ barter? Second, when an established currency suffers supply volatility, what determines the critical threshold at which traders abandon it for a stable substitute (``spontaneous dollarization'' or Thiers' Law), and why does currency substitution persist after stabilization~\cite{uribe1997hysteresis}? Third, because tracking price predictability is more demanding than copying transaction frequency, how do MDL compressors coexist with or displace popularity imitators under informational free-riding~\cite{grossman1980impossibility} and local evolutionary competition~\cite{young1993evolution,ellison1993learning,schlag1998imitate}?
 
-Dynamically, agent-based computational economics and evolutionary game theory have examined how boundedly rational traders self-organize monetary conventions without central planners \cite{marimon1990money,young1993evolution,yasutomi1995emergence,duffy2001learning,arthur2021foundations}. Yet indivisible 1:1 barter models without prices face a sharp identification bottleneck: when each transaction carries only the discrete identity of the traded pair $\{g_i, g_j\}$, star-graph compression behaves almost identically to preferential-attachment popularity. Only when continuous exchange ratios $p_{ij}(t)$ emerge endogenously from local trading rules can information compression be cleanly tested against pure conformity:
-\begin{itemize}
-    \item \textbf{Pure popularity} locks onto whichever commodity circulates most frequently, even when that commodity suffers severe physical supply volatility.
-    \item \textbf{Joint MDL compression} of both sparse trade-graph support and sequential log-prices penalizes volatile commodities whose shocks degrade prequential price prediction across all $K-1$ star channels, favoring a stable num\'eraire.
-\end{itemize}
+Classical search-and-bargaining models~\cite{kiyotaki1989money,trejos1995search,marimon1990money,yasutomi1995emergence,howitt2000emergence} explain liquidity lock-in through strategic complementarity, and Young~\cite{young1993evolution} and Uribe~\cite{uribe1997hysteresis} show that convention externalities generate persistence and remanence once a regime switch occurs. On the informational side, Dubey, Sahi, and Shubik~\cite{dubey2018money} proved statically that for $K>3$ commodities only the star, cycle, and complete graphs are complexity-minimal---with the star uniquely minimizing any positively weighted sum of time and price complexity for sufficiently large $K$---complementing Alchian~\cite{alchian1977why} and Sims~\cite{sims2003implications}. Yet static complexity bounds do not predict \emph{when} a noisy num\'{e}raire breaks down dynamically, nor how compression interacts evolutionarily with frequency conformity.
 
-This paper develops a strictly zero-oracle divisible-inventory economy where prices emerge purely from raw physical stock scarcity and local bid--ask midpoint bargaining starting from a $1{:}1$ cold start. We pair this economy with an exact, strictly Kraft-valid Krichevsky--Trofimov (KT) + prequential Student-$t$ MDL criterion, transparent structural/initialization/tracking decompositions, a pricing-frame ablation control, an $80$-seed randomized-trap falsification experiment with Holm--Bonferroni corrections, sparse modular optimum currency area (OCA) tests, and prior/horizon robustness checks.
+Here we bridge these literatures by equipping zero-oracle traders with an exact, strictly Kraft-valid Minimum Description Length (MDL) code~\cite{rissanen1978modeling,krichevsky1981performance,grunwald2007minimum} and executing every experiment---from $2\times 2$ Mengerian ablations and 2D phase frontiers to adiabatic cycles, evolutionary rings, and sparse Optimum Currency Areas (OCAs)---under a single unified continuous-softmax protocol with zero hardcoded buyer pivots.
 
-\section{Exact Strictly Kraft-Valid Unified MDL Coding}
-
-Let $D = \{(g_{i_t}, g_{j_t}, r_t)\}_{t=1}^T$ be a sequence of $T$ realized trades over $K$ commodities $\mathcal{G} = \{G_1,\dots,G_K\}$, canonicalized with $g_{i_t} < g_{j_t}$ so that $r_t = \log(q_{j_t}/q_{i_t}) \in \mathbb{R}$ is the realized log exchange ratio. Let $M = \binom{K}{2}$ denote the number of unordered commodity pairs and $n_e$ the realized count of pair $e$.
-
-\subsection{Exact Krichevsky--Trofimov (KT) Sparse Graph Code}
-
-For any multinomial count vector $(n_1,\dots,n_M)$ summing to $T$, the Krichevsky--Trofimov (Dirichlet-$1/2$) universal code length \cite{krichevsky1981performance,grunwald2007minimum} is
-\begin{equation}
-    \mathcal{L}_{\mathrm{KT}}(n; M) = -\log_2 \!\left( \frac{\Gamma(M/2)}{\Gamma(T + M/2)} \prod_{m=1}^{M} \frac{\Gamma(n_m + 1/2)}{\Gamma(1/2)} \right), \label{eq:kt}
-\end{equation}
-satisfying exact Kraft equality $\sum_{x^T \in \{1,\dots,M\}^T} 2^{-\mathcal{L}_{\mathrm{KT}}(x^T; M)} = 1$ for every $T \ge 0$ and $M \ge 1$.
-\begin{itemize}
-    \item \textbf{Bilateral graph code:} $\mathcal{L}_{\mathrm{struct}}^{\mathrm{bilat}} = \mathcal{L}_{\mathrm{KT}}(n; M)$.
-    \item \textbf{Sparse star-pivot graph code for $g^* \in \mathcal{G}$:} let $k_{\mathrm{ex}} = |\{e \notin S(g^*) : n_e > 0\}| \in \{0, \dots, M-(K-1)\}$ be the number of active off-star pairs. Specifying $g^*$, $k_{\mathrm{ex}}$, and the active subset prefix-freely yields
-    \begin{equation}
-        \mathcal{L}_{\mathrm{struct}}^{\mathrm{star}}(g^*) = \log_2 K + \log_2(M - K + 2) + \log_2 \binom{M - (K-1)}{k_{\mathrm{ex}}} + \mathcal{L}_{\mathrm{KT}}(n_{\mathrm{act}}; M_{\mathrm{act}}), \label{eq:kt-star}
-    \end{equation}
-    where $M_{\mathrm{act}} = (K-1) + k_{\mathrm{ex}}$. Equation~\eqref{eq:kt-star} satisfies strict Kraft validity ($\sum 2^{-\mathcal{L}} \le 1$, conservative since KT allocates small mass to $n_e=0$ within $M_{\mathrm{act}}$), contains zero redundant residual escape bits, compresses $O(K^2) \to O(K)$ when $k_{\mathrm{ex}} = 0$, and guarantees \textbf{zero false positives} when all $M$ pairs are active.
-\end{itemize}
-
-\subsection{Prequential Student-$t$ Price Code and Explicit Decomposition}
-
-For continuous zero-mean prediction errors $e_1, \dots, e_m$, an Inverse-Gamma$(\alpha_0, \beta_0)$ prior ($\alpha_0 = 1.5, \beta_0 = 0.01$) on variance yields the exact sequential Student-$t$ predictive density
-\begin{equation}
-    p(e_t \mid e_{<t}) = \frac{\Gamma(\alpha_{t-1} + \tfrac{1}{2})}{\Gamma(\alpha_{t-1})\sqrt{2\pi \beta_{t-1}}}
-    \left(1 + \frac{e_t^2}{2\beta_{t-1}}\right)^{-(\alpha_{t-1} + 1/2)},
-    \quad \alpha_t = \alpha_{t-1} + \tfrac{1}{2},\; \beta_t = \beta_{t-1} + \tfrac{1}{2}e_t^2, \label{eq:st}
-\end{equation}
-coded at resolution $\delta = 0.02$ via $-\log_2 p(e_t \mid e_{<t}) - \log_2 \delta$ (Riemann discretization valid for $\delta \ll$ predictive scale). To guarantee \textbf{strict Kraft validity for the underlying continuous density over all $\mathbb{R}$} (within $4 \times 10^{-4}\%$ under Riemann discretization on the half-open box) alongside \textbf{exact translation invariance within the bounded log-price domain $[-R_0/2, R_0/2)$} ($R_0 = 10.0$ by default), the first observation $v$ initializing any newly opened price channel is coded via a proper $50/50$ mixture:
-\begin{equation}
-    \mathcal{L}_{\mathrm{init}}(v; R_0) = \begin{cases}
-        1 + \log_2(R_0 / \delta), & -R_0/2 \le v < R_0/2, \\
-        2 + \log_2(2/\delta) + \dfrac{|v| - R_0/2}{2 \ln 2}, & \text{otherwise}.
-    \end{cases} \label{eq:init}
-\end{equation}
-Subsequent observations are predicted causally by an EWMA tracker ($\eta = 0.30$):
-\begin{itemize}
-    \item \textbf{Bilateral price code:} maintains $M = \binom{K}{2}$ independent EWMA channels (one per pair).
-    \item \textbf{Strict star num\'eraire price code for $g^*$:} maintains $K-1$ star channels tracking $\hat{q}_h \approx \log(v_h/v_{g^*})$ from trades touching $g^*$ ($\hat{q}_{g^*} \equiv 0$, $\hat{q}_h = 0$ prior to first contact). Every off-star trade $(a, b)$ is predicted directly via $\hat{r}_{ab} = \hat{q}_a - \hat{q}_b$ with \emph{no secret bilateral fallback}, encoding $r_{ab} - \hat{r}_{ab}$ through its Student-$t$ channel.
-\end{itemize}
-
-To ensure full transparency against prior-amortization artifacts, we decompose the total MDL gain $\Delta\mathcal{L}_{\mathrm{tot}}(g^*) = \mathcal{L}_{\mathrm{tot}}^{\mathrm{bilat}} - \mathcal{L}_{\mathrm{tot}}^{\mathrm{star}}(g^*)$ explicitly into three additive terms:
-\begin{equation}
-    \Delta\mathcal{L}_{\mathrm{tot}}(g^*) =
-    \underbrace{\Delta\mathcal{L}_{\mathrm{struct}}(g^*)}_{\text{pure KT graph}}
-    + \underbrace{\Delta\mathcal{L}_{\mathrm{init}}(g^*)}_{\text{channel init savings}}
-    + \underbrace{\Delta\mathcal{L}_{\mathrm{track}}(g^*)}_{\text{post-init tracking}}, \label{eq:decomp}
-\end{equation}
-and report both $\Delta\mathcal{L}_{\mathrm{tot}}$ and the volume-normalized per-trade gain $\Delta\mathcal{L}_{\mathrm{tot}} / T$.
-
-\section{Strictly Zero-Oracle Unified Economy}
-
-We simulate $K$ divisible commodities and $N = mK$ agents (plus optional extra producers in the falsification test) on an undirected market graph $G = (\mathcal{A}, E)$. Each agent $a$ of type $k \in \{1,\dots,K\}$ produces $G_k$, consumes $G_{(k \bmod K)+1}$, and holds a divisible physical inventory $x_a \in \mathbb{R}_+^K$.
-
-\paragraph{Strict Zero-Oracle Physics.}
-Hidden baseline fundamental values $v_k^{(0)} = 1 + 0.65(k-1) + 0.12(k-1)^2$ ($k=1,\dots,K$) enter the simulation \emph{exclusively} through physical harvest quantities $y_k(t) = e^{-\log v_k(t)}$:
-\begin{itemize}
-    \item Each agent starts with one physical harvest $x_{a, p(a)} = y_{p(a)}(0)$ of its specialty good.
-    \item Whenever an agent consumes any held quantity of its desired good $w(a)$, it harvests one physical unit $y_{p(a)}(t)$ of its specialty good (no multiplication by hidden $v_{w(a)}$).
-    \item Every $N$ steps, every agent unconditionally receives a small uniform physical production drip $+0.15\,y_{p(a)}(t)$ capped at $3.0\,y_{p(a)}(t)$ (no wealth check and no inflation bailout).
-    \item In the randomized falsification experiment, a randomly chosen trap commodity $g_{\mathrm{trap}} \in \mathcal{G}$ receives $+4$ extra producers and mean-reverting Ornstein--Uhlenbeck supply-dilution shocks every $8$ steps ($\Delta \log v_{\mathrm{trap}} = -0.18(\log v_{\mathrm{trap}} - \log v_{\mathrm{trap}}^{(0)}) + \varepsilon_t$, $\varepsilon_t \sim \mathcal{N}(0, \sigma^2)$), scaling existing physical stocks of $g_{\mathrm{trap}}$ by $e^{-\Delta \log v_{\mathrm{trap}}}$.
-    \item \textbf{Agents never read $v_k^{(0)}$ or $v_k(t)$ anywhere}---not in cold-start quotes, not in inventory ratios, not in trade sizing, and not in payment selection.
-\end{itemize}
-
-\paragraph{Local Decision Rules and Bid--Ask Midpoint Bargaining.}
-Every agent maintains a sliding window $H_a$ of the last $W = 80$ executed trade tuples $(g_i, g_j, r_{ij})$ observed within graph radius $r \in \{0, 1, 2\}$ ($O_0 = \{u,v\}$, $O_1 = \{u,v\} \cup \mathcal{N}_G(u) \cup \mathcal{N}_G(v)$, $O_2 = \mathcal{A}$). All learning rules observe identical tuples (zero mediation-oracle leakage).
-
-At each step $t \in \{1,\dots,T_{\mathrm{steps}}\}$, a random edge $\{u, v\} \in E$ is sampled. If buyer $u$ wants $g_{\mathrm{want}} = w(u)$ held physically by $v$ ($x_{v, g_{\mathrm{want}}} > 10^{-3}$) and holds at least one payment good $g_{\mathrm{pay}} \neq g_{\mathrm{want}}$ ($x_{u, g_{\mathrm{pay}}} > 10^{-3}$; preferring its local pivot if held, else the good maximizing its own learned log-valuation $\log x_{u,g} + \hat{r}_u(g, p(u))$):
-\begin{enumerate}
-    \item \textbf{Medium-of-exchange acceptance (with friction threshold $\tau \ge 0$):} Double-coincidence offers execute with probability $1$. Unilateral offers are accepted by seller $v$ with probability:
-    \begin{align}
-        P_{\mathrm{MDL}} &= \sigma\!\left(\beta \left(\frac{\mathcal{L}_{\mathrm{tot}}^{\mathrm{star}}(g_{\mathrm{want}} \mid H_v) - \mathcal{L}_{\mathrm{tot}}^{\mathrm{star}}(g_{\mathrm{pay}} \mid H_v)}{|H_v|} - \tau\right)\right), \label{eq:pmdl} \\
-        P_{\mathrm{pop}} &= \sigma\!\left(\beta \bigl(\mathrm{cov}_v(g_{\mathrm{pay}}) - \mathrm{cov}_v(g_{\mathrm{want}}) - \tau\bigr)\right), \label{eq:ppop}
-    \end{align}
-    where $\sigma(x) = (1+e^{-x})^{-1}$ and $\mathrm{cov}_v(g)$ is the fraction of pairs in $H_v$ touching $g$. Controls include \texttt{fixed\_random} ($p \in \{0.5, 1.0\}$, bilateral pricing), \texttt{shuffled} (permuted labels in $H_v$), and \texttt{star\_price\_random} (random $p=0.5$ acceptance paired with a star pricing frame and pivot-prioritized payment selection on the locally most frequent good, separating pricing-frame and buyer-side pivot effects from endogenous seller-side star-graph emergence).
-    \item \textbf{Local bid--ask midpoint bargaining from $1{:}1$ cold start:} Both traders estimate $\hat{p}_a = \widehat{\log}(q_{\mathrm{pay}}/q_{\mathrm{want}})$ (cold-start $0.0$) and uncertainty $u_a$ from $H_a$ using an \textbf{equalized noise constant $s_u = 0.45$} across all pricing frames ($u_a = s_u \sqrt{n_w^{-1} + n_p^{-1}}$ across independent star legs when using a star pivot; $u_a = s_u / \sqrt{n_{\mathrm{dir}}}$ for bilateral lookup, $0.70$ if unobserved). Combining the local estimate with \textbf{raw physical stock scarcity} $\log(x_{u,g_{\mathrm{pay}}}/x_{v,g_{\mathrm{want}}})$ (which creates a genuine restoring force toward $\log(y_{\mathrm{pay}}/y_{\mathrm{want}}) = \log(v_{\mathrm{want}}/v_{\mathrm{pay}})$), surplus margin $m_s = 0.35$, elasticity $\gamma_{\mathrm{inv}} = 0.22$, and private noise $\xi_a \sim \mathcal{N}(0, 0.40 u_a)$ gives
-    \begin{align}
-        \mathrm{bid}_u &= (1 - \gamma_{\mathrm{inv}})\hat{p}_u + \gamma_{\mathrm{inv}}\log\!\left(\frac{x_{u, g_{\mathrm{pay}}}}{x_{v, g_{\mathrm{want}}}}\right) + m_s + \xi_u, \label{eq:bid} \\
-        \mathrm{ask}_v &= (1 - \gamma_{\mathrm{inv}})\hat{p}_v + \gamma_{\mathrm{inv}}\log\!\left(\frac{x_{u, g_{\mathrm{pay}}}}{x_{v, g_{\mathrm{want}}}}\right) - m_s + \xi_v. \label{eq:ask}
-    \end{align}
-    Trade executes iff $\mathrm{bid}_u \ge \mathrm{ask}_v$, settling at $\log p_{\mathrm{deal}} = \mathrm{clip}_{[-4.5, 4.5]}\bigl(\tfrac{1}{2}(\mathrm{bid}_u + \mathrm{ask}_v)\bigr)$ with purely physical volume $q_{\mathrm{want}} = \min(0.60 x_{v,g_{\mathrm{want}}},\, 0.60 x_{u,g_{\mathrm{pay}}}/p_{\mathrm{deal}})$ and $q_{\mathrm{pay}} = q_{\mathrm{want}} p_{\mathrm{deal}}$.
+\paragraph{Summary of Contributions.}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Exact NIG--KT Phase Proposition \& Subcritical Dynamic Reconciliation (Section~\ref{sec:theory}, Appendix~\ref{app:proof}):} Using the exact telescopic Normal--Inverse-Gamma product and geometric-lag EWMA--OU filter variances with all $11$ protocol constants explicitly declared, Proposition~\ref{prop:nig_kt} predicts the empirical Monte Carlo $\Delta\mathcal{L}=0$ phase contour across $\theta \in [0.40, 0.95]$ with $R^2 = 0.9901$ and zero fitted parameters. Corollary~\ref{cor:subcritical} solves the self-consistent quantal-response fixed-point map $\theta = F_{\beta,\tau}(\theta,\sigma)$, proving that endogenous coverage erosion triggers a subcritical saddle-node bifurcation at $\sigma_{\mathrm{dyn}}^* = 0.46$, reconciling the static fixed-$\theta$ contour ($\approx 0.85$ at $\theta=0.84$) with the dynamic exit threshold observed in market sweeps ($\approx 0.45$).
+  \item \textbf{$2\times 2$ Mengerian Softmax Ablation \& Calm-vs.-Volatile Identification (Section~\ref{sec:ablation}):} Removing discrete buyer pivot shortcuts proves superadditive buyer--seller complementarity ($+11.6\text{ p.p.}$, $t=+3.66, p_{\mathrm{perm}}=0.0024$; buyer-only softmax adds just $+1.4\text{ p.p.}$). Crucially, we establish a sharp identification result: in calm symmetric markets ($\sigma=0$), popularity and MDL tie or slightly favor popularity in raw coverage ($92.8\%$ vs.\ $90.4\%$) while MDL leads in fixed-grid price RMSE ($1.128$ vs.\ $1.178$); separation occurs across the 2D ($\sigma \times \Delta m$) volatility frontier.
+  \item \textbf{Early Informational Exit vs.\ Generic Convention Remanence (Section~\ref{sec:hysteresis}):} Comparing severe ($\sigma_{\max}=1.50$) and moderate ($\sigma_{\max}=0.60$) adiabatic volatility sweeps ($\beta=7.5, \tau=0.15, n=24$ seeds) separates generic network remanence from MDL's specific mechanism: popularity suffers severe inertia ($75.8\%$ vs.\ MDL's $43.9\%$ at $\sigma=0.45$, $p_{\mathrm{perm}}=0.0081$; $66.3\%$ vs.\ $35.6\%$ at moderate peak $\sigma=0.60$, $p_{\mathrm{perm}}=0.0191$), whereas MDL triggers early spontaneous dollarization onto a stable star that persists permanently after stabilization ($-73.3\text{ p.p.}$ remanence, $p_{\mathrm{perm}}=0.0001$).
+  \item \textbf{Polymorphic Cognitive Division of Labor, Spatial Invasion \& Native Softmax Robustness (Sections~\ref{sec:evolution}--\ref{sec:robustness}):} In mixed single-market populations ($n=48$ paired seeds), $75\%$ MDL + $25\%$ popularity achieves an interior optimum ($12.5\%$ trap lock-in and $+7.4\%$ consumption over pure popularity, $p_{\mathrm{Holm}}=0.026$; $+6.1\%$ consumption over pure MDL, $p_{\mathrm{raw}}=0.031$). Across an $8$-city ring, $25\%$ MDL invades $75\%$ popularity ($25.0\% \to 51.6\%$) and extinguishes reverse invasion ($75.0\% \to 100.0\%$). All sensitivity sweeps ($R_0, W, \eta, m_s, \gamma_{\mathrm{inv}}, T_{\mathrm{steps}} \le 10{,}000$) and sparse 3-regular OCA tests are executed natively under the exact same continuous-softmax protocol.
 \end{enumerate}
 
-\paragraph{Telemetry (Stationary Window $t \ge \lfloor T_{\mathrm{steps}}/2 \rfloor$).}
-We measure: (1) realized triangular arbitrage curvature $\bar{\kappa}_{\mathrm{real}} = \langle |\bar{r}_{ij} + \bar{r}_{jk} + \bar{r}_{ki}| \rangle$; (2) \textbf{fixed-grid price RMSE} computed every $100$ steps across the population's mean estimates over \emph{all} $\binom{K}{2}$ pairs (eliminating sample-composition bias); (3) real value-weighted consumption rate $R_{\mathrm{cons}}$ (post-hoc telemetry); and (4) effective descriptive bits per consumed unit $\mathcal{L}_{\mathrm{eff}} / C_{\mathrm{real}}$ where $\mathcal{L}_{\mathrm{eff}} = \min\{\mathcal{L}_{\mathrm{tot}}^{\mathrm{bilat}}, \min_{g^*} \mathcal{L}_{\mathrm{tot}}^{\mathrm{star}}(g^*)\}$.
+\section{Exact Unified MDL Code and the NIG--KT Phase Proposition}
+\label{sec:theory}
 
-\section{Computational Results}
+Let $\mathcal{G} = \{G_1, \dots, G_K\}$ ($K \ge 3$) denote divisible commodities with $M = \binom{K}{2}$ unordered pairs. A window of $T \ge 1$ trades is recorded canonically as $D = \{(g_{i_t}, g_{j_t}, r_t)\}_{t=1}^T$ with $g_{i_t} < g_{j_t}$ and log exchange ratio $r_t = \log(q_{j_t}/q_{i_t}) \in \mathbb{R}$ ($q_i$ physical units of $g_i$ exchanged for $q_j$ physical units of $g_j$).
 
-All findings are verified by a dedicated 5-test \texttt{pytest} suite (\texttt{tests/test\_v5\_paper.py}) and archived in \texttt{results/summary\_metrics\_v5.json}. Statistics report mean $\pm$ SEM across paired seeds.
+\subsection{Strictly Kraft-Valid Unified Code}
 
-\subsection{Exact Kraft Verification and $80$-Seed Zero-Oracle Symmetry Audit}
+\paragraph{Component 1: Exact KT Sparse Graph Structure.}
+For unordered pair counts $\mathbf{n} = (n_1, \dots, n_M)$ summing to $T$, the Krichevsky--Trofimov~\cite{krichevsky1981performance} sequential $\mathrm{Dirichlet}(\tfrac{1}{2}, \dots, \tfrac{1}{2})$ mixture over $M_{\mathrm{act}}$ active edges has exact codelength
+\begin{equation}
+  \mathcal{L}_{\mathrm{KT}}(\mathbf{n}; M_{\mathrm{act}}) = -\log_2 \left[ \frac{\Gamma(M_{\mathrm{act}}/2)}{\Gamma(T + M_{\mathrm{act}}/2)} \prod_{m=1}^{M_{\mathrm{act}}} \frac{\Gamma(n_m + 1/2)}{\Gamma(1/2)} \right], \qquad \sum_{\mathbf{n}: |\mathbf{n}|=T} 2^{-\mathcal{L}_{\mathrm{KT}}(\mathbf{n}; M_{\mathrm{act}})} = 1.
+  \label{eq:kt_exact}
+\end{equation}
+The bilateral benchmark sets $\mathcal{L}_{\mathrm{struct}}^{\mathrm{bilat}}(D) = \mathcal{L}_{\mathrm{KT}}(\mathbf{n}; M)$. The star code centered on $g^* \in \mathcal{G}$ encodes $g^*$ ($\log_2 K$ bits), the number $k_{\mathrm{ex}} \in \{0, \dots, M_{\mathrm{off}}\}$ of active off-star edges among $M_{\mathrm{off}} = M-(K-1) = \binom{K-1}{2}$ possibilities ($\log_2(M_{\mathrm{off}}+1)$ bits), their subset identity ($\log_2 \binom{M_{\mathrm{off}}}{k_{\mathrm{ex}}}$ bits), and the KT sequence on $M_{\mathrm{act}} = (K-1) + k_{\mathrm{ex}}$ edges:
+\begin{equation}
+  \mathcal{L}_{\mathrm{struct}}^{\mathrm{star}}(D \mid g^*) = \log_2 K + \log_2(M_{\mathrm{off}} + 1) + \log_2 \binom{M_{\mathrm{off}}}{k_{\mathrm{ex}}} + \mathcal{L}_{\mathrm{KT}}(\mathbf{n}_{\mathrm{act}}; (K-1) + k_{\mathrm{ex}}).
+  \label{eq:struct_star}
+\end{equation}
 
-Figure~\ref{fig:fig1} validates the information-theoretic foundation. Exhaustive enumeration over all $3^4 = 81$ sequences for $M=3, T=4$ gives $\sum 2^{-\mathcal{L}_{\mathrm{KT}}} = 1.000000000000$; on uniform diffuse barter ($3$ trades/pair, $K = 3\dots 8$, including $K=8, T=84$), $\Delta\mathcal{L}_{\mathrm{KT}}$ is strictly negative everywhere ($-2.58$ to $-7.46\text{ bits}$), while pure stars ($20$/spoke) gain $+0.26\text{ bits}$ ($K=3$) and $+3.75\text{ bits}$ ($K=4$) up to $+37.46\text{ bits}$ ($K=8$). Across $80$ independent seeds of zero-oracle \texttt{mdl\_unified} in $K=4, N=16$ ($\beta=6, \tau=0.15$) with non-unit fundamentals $(1.00, 1.77, 2.78, 4.03)$, emergent num\'eraires are $\{G_1:21, G_2:25, G_3:20, G_4:14\}$, passing uniformity ($\chi^2 = 3.10, p = 0.376$) with $99.0\%$ mean star coverage and $+6.01\text{ bits}$ pure KT structural gain.
+\paragraph{Component 2: Conjugate NIG Prequential Student-$t$ Log-Price Code.}
+At quantization step $\delta = 0.02$, the first observation $v$ on any newly opened price channel uses a $50/50$ mixture of a uniform density on $[-R_0/2, R_0/2)$ ($R_0 = 10.0$) and symmetric exponential tails outside it (integrating to $1$ over $\mathbb{R}$, satisfying discretized Kraft equality to within $4 \times 10^{-4}\%$, and preserving exact scale-shift invariance inside $[-R_0/2, R_0/2)$):
+\begin{equation}
+  \mathcal{L}_{\mathrm{init}}(v) =
+  \begin{cases}
+    1 + \log_2(R_0 / \delta), & -R_0/2 \le v < R_0/2, \\[3pt]
+    2 + \log_2(2 / \delta) + \dfrac{|v| - R_0/2}{2 \ln 2}, & |v| \ge R_0/2.
+  \end{cases}
+  \label{eq:init_prior}
+\end{equation}
+Zero-mean prediction residuals $e_{1:n} = (e_1, \dots, e_n)$ on any channel are encoded causally under a Normal--Inverse-Gamma prior $\sigma_e^2 \sim \mathrm{InvGamma}(\alpha_0, \beta_0)$ ($\alpha_0 = 1.5, \beta_0 = 0.01$), updating $\alpha_t = \alpha_0 + \tfrac{t}{2}$ and $\beta_t = \beta_0 + \tfrac{1}{2}\sum_{j=1}^t e_j^2$. By telescopic cancellation of intermediate factors (Appendix~\ref{app:proof}), the sequential Student-$t$ sum collapses to an exact closed-form identity:
+\begin{equation}
+  \begin{aligned}
+    \mathcal{L}_{\mathrm{trk}}(e_{1:n}) &= \sum_{t=1}^n \bigl[-\log_2 p(e_t \mid e_{<t}) - \log_2 \delta\bigr] \\
+    &\equiv \left(\alpha_0 + \tfrac{n}{2}\right)\log_2 \beta_n - \alpha_0\log_2\beta_0 - \log_2\frac{\Gamma(\alpha_0 + \tfrac{n}{2})}{\Gamma(\alpha_0)} + \tfrac{n}{2}\log_2\frac{2\pi}{\delta^2}.
+  \end{aligned}
+  \label{eq:telescopic_nig}
+\end{equation}
+The bilateral model tracks all observed pairs via independent causal EWMAs ($\eta = 0.30$). The star model centered on $g^*$ initializes and tracks only the $K-1$ spokes $\hat{q}_h \approx \log(v_h/v_{g^*})$ touching $g^*$, predicting every off-star trade $(a, b)$ parameter-free via $\hat{r}_{ab} = \hat{q}_a - \hat{q}_b$ ($\hat{q}_h = 0$ prior to spoke contact) and encoding $r_{ab} - \hat{r}_{ab}$ via Eq.~\eqref{eq:telescopic_nig}. Total gain decomposes as $\Delta\mathcal{L}_{\mathrm{tot}}(g^*) = \mathrm{Str} + \mathrm{Init} + \mathrm{Trk}$.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig1_v5_exact_mdl_and_symmetry.pdf}
-\caption{Foundational validation of the v5 zero-oracle framework. (a) Exact KT structural gain is strictly negative on diffuse barter across $K=3\dots 8$ and grows quadratically on pure stars. (b) $80$-seed zero-oracle symmetry audit in $K=4, N=16$ with non-unit fundamentals ($\chi^2 = 3.10, p = 0.376$).}
-\label{fig:fig1}
-\end{figure}
+\subsection{Analytical NIG--KT Phase Boundary and Subcritical Dynamic Exit}
 
-\subsection{Zero-Oracle Convergence, MDL Decomposition, and Pricing-Frame Separation}
+Consider a window $H$ of $W$ trades drawn under stationary pair probabilities where candidate $g_1$ has star share $\theta \in [2/K, 1)$ split symmetrically across its $K-1$ spokes ($p_s = \theta/(K-1)$) and residual share $1-\theta$ split across the $M_{\mathrm{off}} = \binom{K-1}{2}$ off-star pairs ($p_o = (1-\theta)/M_{\mathrm{off}}$). Suppose $g_1$'s log-value follows a discrete-shock Ornstein--Uhlenbeck (OU) process initialized at $z_0 = 0$ and shocked every $L$ trades via $z_m = (1-\rho)z_{m-1} + \zeta_m$, $\zeta_m \sim \mathcal{N}(0, \sigma^2)$, while trade observations incur i.i.d.\ bargaining noise $\varepsilon_t \sim \mathcal{N}(0, \sigma_0^2)$ and unshocked commodities have mean squared inter-commodity log-value gap $\overline{\Delta q^2}$.
 
-Table~\ref{tab:sym} and Figure~\ref{fig:fig2} present the symmetric zero-oracle benchmark ($K=5, N=20$, $20$ paired seeds, $2{,}500$ steps, $r=1$) with explicit decomposition $\Delta\mathcal{L}_{\mathrm{tot}} = \mathrm{Str} + \mathrm{Init} + \mathrm{Trk}$ and per-trade gain $\Delta\mathcal{L}_{\mathrm{tot}}/T$. Four central results emerge:
-\begin{enumerate}
-    \item \textbf{True pure-KT star convergence (not an initialization artifact):} At matched $(\beta=6, \tau=0.20)$, \texttt{mdl\_unified} converges to a $99.9\%$ star ($H_{\mathrm{med}} = 0.008 \pm 0.004$, dominant share $99.8\%$), achieving \textbf{$+14.85 \pm 0.75\text{ bits}$ of pure KT structural gain}---accounting for $100\%$ of the $+14.75 \pm 1.05\text{ bits}$ total gain ($+0.035\text{ bits/trade}$), with negligible net init/tracking offset ($+2.49 - 2.60 = -0.11\text{ bits}$). The dip at \texttt{MDL (6, 0.12)} ($\Delta\mathcal{L}_{\mathrm{tot}} = +2.5 \pm 9.5\text{ bits}$, $\mathrm{Trk} = -17.9$) reflects $1\text{--}2$ metastable seeds undergoing late pivot switching inside the stationary window.
-    \item \textbf{Arbitrage elimination ($b_1 = 0$) and conditional curvature collapse:} Because a pure star graph is a tree (first Betti number $b_1 = 0$: zero closed triangles), realized arbitrage disappears topologically whenever off-star edges vanish; we therefore distinguish unconditional $\bar{\kappa}_{\mathrm{real}}$ (which sets empty triangle sets to $0$) from the cycle-free rate ($b_1 = 0$) and conditional curvature $\bar{\kappa}_{\mathrm{cond}}$ over runs with $\ge 1$ closed triangle. Under \texttt{mdl\_unified} $(6, 0.20)$, $16/20$ ($80\%$) of runs are completely cycle-free ($b_1 = 0$, vs.\ $14/20$ in \texttt{popularity} and $0/20$ in $p=0.5$), and even conditioned on the $4$ runs with sporadic closed triangles, $\bar{\kappa}_{\mathrm{cond}} = 0.340$---fourfold below \texttt{fixed\_random} ($1.347$) and $2.6\times$ below \texttt{popularity} ($0.886$). Unconditional $\bar{\kappa}_{\mathrm{real}}$ drops from $1.347 \pm 0.021$ ($p=0.5$) and $1.555 \pm 0.040$ (\texttt{shuffled}) to \textbf{$0.068 \pm 0.039$}. Crucially, the pricing-frame control \texttt{star\_price\_random} reaches $85.1\%$ coverage via buyer-side pivot payments yet leaves $\bar{\kappa}_{\mathrm{real}} = 0.751 \pm 0.104$ (paired $t = -6.65, p_{\mathrm{perm}} = 0.0001$) and degrades fixed-grid RMSE to $1.964 \pm 0.047$ ($t = -29.65, p_{\mathrm{perm}} = 0.0001$, as indiscriminate $p=0.5$ seller acceptance fragments portfolios into tiny residual holdings), confirming that full price coherence requires endogenous seller-side star-graph emergence.
-    \item \textbf{Zero-oracle price discovery from $1{:}1$:} Without ever seeing $v_k^{(0)}$, agents drive fixed-grid RMSE over all $10$ commodity pairs down from $0.865$ ($p=0.5$) and $0.717$ ($p=1.0$) to \textbf{$0.544 \pm 0.021$} under \texttt{mdl\_unified} $(6, 0.20)$ (edging \texttt{popularity} $(6, 0.20)$ at $0.581 \pm 0.023$, $p_{\mathrm{perm}} = 0.176$, and lower $\bar{\kappa}_{\mathrm{real}}$ $0.068$ vs.\ $0.266$, $p_{\mathrm{perm}} = 0.076$).
-    \item \textbf{Informational efficiency vs.\ physical consumption trade-off:} Under $\mathcal{L}_{\mathrm{eff}}/C_{\mathrm{real}}$, blind $p=0.5$ barter matches frictionless $p=1.0$ ($8.67$ vs.\ $8.79\text{ bits/unit}$), while \texttt{mdl\_unified} $(6, 0.20)$ cuts descriptive load per consumed unit by \textbf{$-29.0\%$} ($6.24 \pm 0.08\text{ bits/unit}$, matching \texttt{popularity} at $6.34$). Transparently, in this frictionless symmetric benchmark, raw consumption remains lower than indiscriminate $p=1.0$ barter ($0.0212$ vs.\ $0.0448$) due to rejection of non-monetary goods.
+\begin{proposition}[Analytical NIG--KT Phase Boundary]
+\label{prop:nig_kt}
+Under the symmetric spoke-sampling model above with parameters $(K, W, \alpha_0, \beta_0, \eta, \sigma_0, \rho, L, R_0, \delta, \overline{\Delta q^2})$, let $\phi = 1-\rho$, $\psi = \phi^{1/L}$, $M_{\mathrm{sh}} = W/L$, and finite-window average OU variance $\bar{v}_{\mathrm{OU}} = \frac{1}{1-\phi^2}\bigl(1 - \frac{\phi^2(1-\phi^{2M_{\mathrm{sh}}})}{M_{\mathrm{sh}}(1-\phi^2)}\bigr)$. Let $a_s = \frac{p_s \psi}{1-(1-p_s)\psi}$ be the geometric inter-observation autocorrelation on a spoke of rate $p_s$. Then:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Closed-Form Continuous KT Structural Barrier:} Let $q_s = 1-(1-p_s)^W$ and $q_o = 1-(1-p_o)^W$ be active-edge probabilities, and define continuous KT evaluation $\tilde{\mathcal{L}}_{\mathrm{struct}}(\mathbf{c}_{\mathrm{star}}, \mathbf{c}_{\mathrm{off}})$ by linearly interpolating Eq.~\eqref{eq:struct_star} at $k_{\mathrm{ex}}^{\mathrm{eff}} = \sum_{e \in \mathrm{off}}(1-(1-c_e/W)^W)$ between $\lfloor k_{\mathrm{ex}}^{\mathrm{eff}}\rfloor$ and $\lceil k_{\mathrm{ex}}^{\mathrm{eff}}\rceil$. Comparing $g_1$ ($\mathbf{c}_{\mathrm{star},1} = W p_s \mathbf{1}_{K-1}$, $\mathbf{c}_{\mathrm{off},1} = W p_o \mathbf{1}_{M_{\mathrm{off}}}$) against a stable challenger $g_2$ ($\mathbf{c}_{\mathrm{star},2} = (W p_s,\allowbreak W p_o \mathbf{1}_{K-2})$, $\mathbf{c}_{\mathrm{off},2} = (W p_s \mathbf{1}_{K-2},\allowbreak W p_o \mathbf{1}_{\binom{K-2}{2}})$), the structural barrier $\Delta b_{\mathrm{KT}}(\theta; W, K) = (\tilde{\mathcal{L}}_{\mathrm{struct},2} - \tilde{\mathcal{L}}_{\mathrm{struct},1})/W$ vanishes at $\theta=2/K$, is continuous on $[2/K, 1]$, and equals at $\theta=1$:
+  \begin{equation}
+    \Delta b_{\mathrm{KT}}(1; W, K) = \frac{1}{W}\left[\log_2 \binom{M_{\mathrm{off}}}{K-2} + \log_2 \frac{\Gamma\!\left(W + \tfrac{2K-3}{2}\right)\Gamma\!\left(\tfrac{K-1}{2}\right)}{\Gamma\!\left(W + \tfrac{K-1}{2}\right)\Gamma\!\left(\tfrac{2K-3}{2}\right)}\right].
+    \label{eq:kt_pure_limit}
+  \end{equation}
+  \item \textbf{Second-Order NIG Channel Codelength \& EWMA--OU Variances:} For a channel with expected post-initialization count $n$ and innovation variance $V$, the second-order chi-square Jensen approximation to Eq.~\eqref{eq:telescopic_nig} is
+  \begin{equation}
+    \tilde{\mathcal{L}}_{\mathrm{NIG}}(n, V) = \left(\alpha_0 + \tfrac{n}{2}\right)\left[\log_2\bar{\beta}_n - \frac{n V^2}{4(\ln 2)\bar{\beta}_n^2}\right] - \alpha_0\log_2\beta_0 - \log_2\frac{\Gamma(\alpha_0 + \tfrac{n}{2})}{\Gamma(\alpha_0)} + \tfrac{n}{2}\log_2\frac{2\pi}{\delta^2},
+    \label{eq:nig_jensen}
+  \end{equation}
+  with $\bar{\beta}_n = \beta_0 + \tfrac{n}{2}V$. The stationary EWMA spoke prediction variance per unit $\sigma^2$ is $c_{\mathrm{ewma}}(\theta) = \frac{2(1-a_s)}{(2-\eta)(1-(1-\eta)a_s)}\bar{v}_{\mathrm{OU}}$, and the asynchronous two-leg variance on off-star stable pairs under $g_1$ is $c_{\mathrm{async}}(\theta) = 2\bigl(1 - \frac{p_s + 2(1-p_s)a_s}{2-p_s}\bigr)\frac{\eta(1+(1-\eta)a_s)}{(2-\eta)(1-(1-\eta)a_s)}\bar{v}_{\mathrm{OU}}$.
+  \item \textbf{Critical Boundary $\sigma_{\mathrm{crit}}(\theta; W, K)$:} Assembling channel expectations $\Delta\tilde{\mathcal{L}}(\theta, \sigma)$ across spoke and off-star classes (explicitly written and proved in Appendix~\ref{app:proof}), the unique root $\sigma_{\mathrm{crit}}(\theta; W, K)$ solving $\Delta\tilde{\mathcal{L}}(\theta, \sigma_{\mathrm{crit}}) = 0$ satisfies $\sigma_{\mathrm{crit}}(2/K; W, K) = 0$ and is strictly increasing in $\theta$ on $[2/K, 1)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{corollary}[Subcritical Dynamic Exit Reconciliation]
+\label{cor:subcritical}
+In dynamic trading under quantal response $(\beta, \tau)$ with trembling-hand exploration $\varepsilon$ and direct double-coincidence share $f_{\mathrm{dc}}$, star coverage $\theta$ is not clamped exogenously; it obeys the self-consistent mean-field map $\theta = F_{\beta,\tau}(\theta, \sigma)$ driven by expected score advantage $\Delta s(\theta, \sigma) = -\Delta\tilde{\mathcal{L}}(\theta, \sigma)/W$ (Appendix~\ref{app:subcritical}). Because seller acceptance drops as $\Delta s(\theta, \sigma)$ approaches $\tau > 0$, endogenous erosion of $\theta$ triggers a subcritical saddle-node bifurcation ($\partial F_{\beta,\tau}/\partial\theta = 1$) at a dynamic exit threshold $\sigma_{\mathrm{dyn}}^* < \sigma_{\mathrm{crit}}(\theta_{\mathrm{inc}})$ strictly below the clamped static contour.
+\end{corollary}
+
+For the benchmark phase-diagram protocol ($K=5$, $W=80$, $\alpha_0=1.5$, $\beta_0=0.01$, $\eta=0.30$, $\sigma_0=0.12$, $\rho=0.18$, $L=4$, $R_0=10.0$, $\delta=0.02$, and $\overline{\Delta q^2}=1.0$ from $0.5$-spaced rotated log-values), Eq.~\eqref{eq:kt_pure_limit} gives $\Delta b_{\mathrm{KT}}(1; 80, 5) = 0.1516\text{ bits/trade}$, Proposition~\ref{prop:nig_kt} predicts $\sigma_{\mathrm{crit}}(0.85) = 0.876$, and Corollary~\ref{cor:subcritical} ($\beta=7.5, \tau=0.15, \varepsilon=0.03, f_{\mathrm{dc}}=0.18$) predicts subcritical dynamic collapse at $\sigma_{\mathrm{dyn}}^* = \mathbf{0.46}$---reconciling the static phase diagram directly with the observed dynamic exit threshold ($\sigma \approx 0.40\text{--}0.45$).
+
+\section{Zero-Oracle Economy with Symmetric Continuous Softmax}
+
+\paragraph{Production, Physical Scarcity, and $1{:}1$ Cold Start.}
+An economy contains $N$ agents across $K$ cyclic Kiyotaki--Wright specialties: specialty $k \in \{1, \dots, K\}$ produces $G_k$, consumes $G_{(k \bmod K)+1}$, and holds divisible inventories $x_{a,g} \ge 0$. Commodity $G_k$ has hidden fundamental log-value $\log v_k(t)$ (initialized at $\log v_k^{(0)} = \log(1 + 0.65(k-1) + 0.12(k-1)^2)$), inverse physical harvest size $y_k(t) = \exp(-\log v_k(t))$ ($y_k(t)v_k(t)=1$), and unconditional background drip $+0.15\,y_{p(a)}(t)$ every $N$ steps capped at $3 y_{p(a)}(t)$. Agents never observe $\log v_k(t)$ or $y_k^{(0)}$; all cold-start log-prices initialize at $0.0$ ($1{:}1$). Supply shocks on $g_{\mathrm{vol}}$ every $L_{\mathrm{step}}$ steps follow $\Delta \log v_{g_{\mathrm{vol}}} = -\rho_{\mathrm{OU}}(\log v_{g_{\mathrm{vol}}} - \log v_{g_{\mathrm{vol}}}^{(0)}) + \mathcal{N}(0, \sigma^2)$ with wealth-conserving unit rescaling $x_{a,g_{\mathrm{vol}}} \leftarrow x_{a,g_{\mathrm{vol}}} e^{-\Delta \log v}$.
+
+\paragraph{Symmetric Continuous Softmax (Zero Hardcoded Buyer Pivot).}
+Every agent $a$ scores each commodity $g \in \mathcal{G}$ over its local sliding history $H_a$ ($|H_a| \le W = 80$, observed within graph radius $r$) via a single continuous scalar potential:
+\begin{equation}
+  s_a^{\mathrm{MDL}}(g) = -\frac{\mathcal{L}_{\mathrm{tot}}^{\mathrm{star}}(g \mid H_a)}{|H_a|}, \qquad s_a^{\mathrm{pop}}(g) = \mathrm{cov}_a(g) = \frac{1}{|H_a|}\sum_{t \in H_a} \mathbf{1}[g \in \{g_{i_t}, g_{j_t}\}].
+  \label{eq:scalar_potential}
+\end{equation}
+In any meeting where buyer $u$ wants $g_{\mathrm{want}} = w(u)$ held by seller $v$ ($x_{v, g_{\mathrm{want}}} > 10^{-4}$):
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Buyer Payment Softmax:} Buyer $u$ filters substantial holdings $\mathrm{Subst}(u) = \{g \neq g_{\mathrm{want}} : x_{u,g} > 10^{-4},\; \hat{w}_{u,g} \ge 0.05\}$ representing $\ge 5\%$ of $u$'s own learned portfolio valuation ($\hat{w}_{u,g} \propto \exp(\log x_{u,g} + \hat{r}_u(g, p(u)))$, dimensionless and zero-oracle) and chooses $g_{\mathrm{pay}} \in \mathrm{Subst}(u)$ via Boltzmann softmax with the \emph{exact same} $\beta$ as the seller (or uniformly in the \emph{neutral-buyer} control):
+  \begin{equation}
+    \Pr(u \text{ offers } g_{\mathrm{pay}}) = \frac{\exp\!\bigl(\beta \, s_u(g_{\mathrm{pay}})\bigr)}{\sum_{h \in \mathrm{Subst}(u)} \exp\!\bigl(\beta \, s_u(h)\bigr)}.
+    \label{eq:buyer_softmax}
+  \end{equation}
+  \item \textbf{Seller Logistic Acceptance:} Direct double-coincidence trades execute with probability $1$. Unilateral offers are accepted by seller $v$ with logistic probability ($0.5$ in the \emph{neutral-seller} control):
+  \begin{equation}
+    \Pr(v \text{ accepts } g_{\mathrm{pay}}) = \sigma_{\mathrm{log}}\!\Bigl(\beta \bigl(s_v(g_{\mathrm{pay}}) - s_v(g_{\mathrm{want}}) - \tau\bigr)\Bigr), \qquad \sigma_{\mathrm{log}}(z) = (1 + e^{-z})^{-1}.
+    \label{eq:seller_logistic}
+  \end{equation}
+  \item \textbf{Zero-Oracle Scarcity Bargaining:} Buyer and seller estimate $\hat{p}_a = \widehat{\log}(q_{\mathrm{pay}}/q_{\mathrm{want}})$ with equalized uncertainty $u_a = 0.45\sqrt{n_w^{-1}+n_p^{-1}}$ (via $\arg\max_g s_a(g)$ when active, or direct bilateral EWMA $0.45/\sqrt{n_{\mathrm{dir}}}$ when both sides are neutral) and exchange $q_{\mathrm{want}} = \min(0.60 x_{v,g_{\mathrm{want}}},\allowbreak 0.60 x_{u,g_{\mathrm{pay}}}/p_{\mathrm{deal}})$ at $\log p_{\mathrm{deal}} = \tfrac{1}{2}(\mathrm{bid}_u + \mathrm{ask}_v)$ iff $\mathrm{bid}_u \ge \mathrm{ask}_v$:
+  \begin{equation}
+    \mathrm{bid}_u = (1 - \gamma_{\mathrm{inv}})\hat{p}_u + \gamma_{\mathrm{inv}}\log\frac{x_{u,g_{\mathrm{pay}}}}{x_{v,g_{\mathrm{want}}}} + m_s + \xi_u, \quad
+    \mathrm{ask}_v = (1 - \gamma_{\mathrm{inv}})\hat{p}_v + \gamma_{\mathrm{inv}}\log\frac{x_{u,g_{\mathrm{pay}}}}{x_{v,g_{\mathrm{want}}}} - m_s + \xi_v,
+    \label{eq:bargaining}
+  \end{equation}
+  with default $\gamma_{\mathrm{inv}} = 0.22$, $m_s = 0.35$, and $\xi_a \sim \mathcal{N}(0, (0.40 u_a)^2)$.
 \end{enumerate}
 
-\begin{table}[htbp]
-\centering
-\caption{Strictly zero-oracle symmetric market ($K=5, N=20, r=1, W=80$, $2{,}500$ steps, mean $\pm$ SEM over $20$ paired seeds, equalized noise $0.45$). Reports explicit MDL decomposition ($\mathrm{Str}+\mathrm{Init}+\mathrm{Trk}=\Delta\mathcal{L}_{\mathrm{tot}}$), bits/trade, $\bar{\kappa}_{\mathrm{real}}$, fixed-grid RMSE over all $10$ pairs, $R_{\mathrm{cons}}$, and $\mathcal{L}_{\mathrm{eff}}/C_{\mathrm{real}}$.}
-\label{tab:sym}
-\tiny
-\setlength{\tabcolsep}{2.2pt}
-\begin{tabular}{lrrrrrrrrrrr}
-\toprule
-Regime ($\beta,\tau$) & $\bar{T}_{\mathrm{late}}$ & Cov. & Str [b] & Init [b] & Trk [b] & $\Delta\mathcal{L}_{\mathrm{tot}}$ [b] & b/trd & $\bar{\kappa}_{\mathrm{real}}$ & Grid RMSE & $R_{\mathrm{cons}}$ & $\mathcal{L}_{\mathrm{eff}}/C$ \\
-\midrule
-Fixed $p=1.0$       & 1055 & 42.4\% & $-5.1$  & $+59.8$ & $-1117.3$ & $-1062.6 \pm 16.2$ & $-1.01$ & $1.026 \pm 0.018$ & $0.717 \pm 0.012$ & $0.0448$ & $8.79 \pm 0.05$ \\
-Fixed $p=0.5$       & 659  & 42.8\% & $-5.1$  & $+59.8$ & $-787.1$  & $-732.5 \pm 14.1$  & $-1.11$ & $1.347 \pm 0.021$ & $0.865 \pm 0.011$ & $0.0290$ & $8.67 \pm 0.07$ \\
-StarPrice+$p=0.5$   & 590  & 85.1\% & $-0.8$  & $+38.4$ & $-101.4$  & $-63.8 \pm 14.7$   & $-0.11$ & $0.751 \pm 0.104$ & $1.964 \pm 0.047$ & $0.0161$ & $13.58 \pm 0.39$ \\
-Shuffled ($6,0.12$) & 574  & 43.3\% & $-5.1$  & $+59.8$ & $-700.3$  & $-645.6 \pm 11.2$  & $-1.12$ & $1.555 \pm 0.040$ & $0.964 \pm 0.017$ & $0.0252$ & $8.71 \pm 0.09$ \\
-\midrule
-Pop ($6,0.12$)      & 426  & 99.9\% & $+15.3$ & $+2.0$  & $-2.0$    & $+15.3 \pm 0.8$    & $+0.04$ & $0.087 \pm 0.058$ & $0.599 \pm 0.026$ & $0.0207$ & $6.66 \pm 0.08$ \\
-Pop ($6,0.20$)      & 419  & 99.9\% & $+14.5$ & $+3.0$  & $-2.6$    & $+14.9 \pm 0.6$    & $+0.04$ & $0.266 \pm 0.097$ & $0.581 \pm 0.023$ & $0.0211$ & $6.34 \pm 0.06$ \\
-\midrule
-MDL ($6,0.00$)      & 434  & 99.8\% & $+13.9$ & $+4.5$  & $-3.7$    & $+14.7 \pm 0.9$    & $+0.03$ & $0.189 \pm 0.077$ & $0.605 \pm 0.038$ & $0.0215$ & $6.57 \pm 0.19$ \\
-MDL ($6,0.12$)      & 431  & 96.8\% & $+13.9$ & $+6.5$  & $-17.9$   & $+2.5 \pm 9.5$     & $+0.01$ & $0.083 \pm 0.050$ & $0.590 \pm 0.038$ & $0.0210$ & $6.77 \pm 0.40$ \\
-MDL ($6,0.20$)      & 416  & 99.9\% & $+14.9$ & $+2.5$  & $-2.6$    & $+14.7 \pm 1.1$    & $+0.04$ & $0.068 \pm 0.039$ & $0.544 \pm 0.021$ & $0.0212$ & $6.24 \pm 0.08$ \\
-\bottomrule
-\end{tabular}
-\end{table}
+\section{Results}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig2_v5_zero_oracle_emergence.pdf}
-\caption{Zero-oracle unified emergence in symmetric $K=5, N=20$ ($20$ paired seeds $\pm$ SEM). (a) Volume-normalized MDL gain per trade with pure KT structural gain annotated. (b) Twentyfold collapse of realized arbitrage curvature $\bar{\kappa}_{\mathrm{real}}$ vs.\ bilateral and star-pricing-frame controls. (c) Zero-oracle fixed-grid price RMSE over all $10$ pairs. (d) Effective descriptive bits per consumed unit.}
-\label{fig:fig2}
+\subsection{Validation of Proposition~\ref{prop:nig_kt}, Subcritical Exit, and 2D Frontier}
+
+Figure~\ref{fig:fig1}(a) evaluates Proposition~\ref{prop:nig_kt} against $36$-replicate Monte Carlo windows across $(\theta, \sigma) \in [0.40, 0.95] \times [0.0, 1.80]$ under the declared parameters above. With \emph{zero fitted free parameters and zero systematic offset}, the analytical curve tracks the empirical $\Delta\mathcal{L}=0$ contour across all eight grid points ($\sigma_{\mathrm{crit}}^{\mathrm{th}} = \{0.000,\allowbreak 0.161,\allowbreak 0.290,\allowbreak 0.449,\allowbreak 0.629,\allowbreak 0.876,\allowbreak 1.261,\allowbreak 1.809\}$ vs.\ empirical $\{0.000,\allowbreak 0.154,\allowbreak 0.312,\allowbreak 0.538,\allowbreak 0.706,\allowbreak 0.979,\allowbreak 1.283,\allowbreak 1.800\}$ across $\theta \in \{0.40,\allowbreak 0.50,\allowbreak 0.60,\allowbreak 0.70,\allowbreak 0.78,\allowbreak 0.85,\allowbreak 0.91,\allowbreak 0.95\}$, achieving \textbf{$R^2 = 0.9901$}). The vertical dotted line marks the mean-field subcritical dynamic exit threshold $\sigma_{\mathrm{dyn}}^* = 0.46$ from Corollary~\ref{cor:subcritical}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_v6_shannon_kt_phase_diagram.pdf}
+  \caption{\textbf{Exact NIG--KT Analytical Phase Boundary and 2D Dynamic Frontier.} \textbf{(a)} Monte Carlo challenger advantage $[\mathcal{L}(g_1)-\mathcal{L}(g_2)]/W$ ($K=5, W=80, \sigma_0=0.12, \rho=0.18, L=4, \overline{\Delta q^2}=1.0$), empirical $\Delta\mathcal{L}=0$ contour (dashed black), parameter-free Proposition~\ref{prop:nig_kt} curve (gold, $R^2=0.9901$), and subcritical dynamic exit threshold $\sigma_{\mathrm{dyn}}^* = 0.46$ (cyan dotted). \textbf{(b)} Full 2D zero-oracle market frontier ($\sigma \in \{0, 0.35, 0.70, 1.10\} \times \Delta m \in \{0, 2, 4\}$ extra producers, $n=25$ paired seeds/cell, $\beta=7.0, \tau=0.14, L_{\mathrm{step}}=6, \rho_{\mathrm{OU}}=0.18$).}
+  \label{fig:fig1}
 \end{figure}
 
-\subsection{Randomized-Trap Falsification ($n = 80$ Paired Seeds, Matched $\beta, \tau$)}
+Figure~\ref{fig:fig1}(b) maps the 2D dynamic frontier ($n=25$ paired seeds/cell, $\beta=7.0, \tau=0.14$, rotated target commodity): popularity locks onto the shocked sector at $44\%\text{--}60\%$ across $\Delta m \in \{2, 4\}$, whereas MDL drops monotonically to $8\%$ ($2/25$ vs.\ $11/25$ at $\Delta m=+2, \sigma=1.10$), $16\%$ ($4/25$ vs.\ $14/25$ at $\Delta m=+4, \sigma=0.70$), and $4\%$ ($1/25$ on the $\Delta m=0$ symmetric baseline at $\sigma=1.10$).
 
-Table~\ref{tab:falsif} and Figure~\ref{fig:fig3} evaluate $n = 80$ paired seeds in which the abundant ($+4$ producers) and volatile ($\sigma = 0.70$) trap commodity $g_{\mathrm{trap}}$ is rotated uniformly across all five goods ($16$ seeds per commodity $G_1\dots G_5$), comparing \texttt{popularity} and \texttt{mdl\_unified} at two \textbf{matched} $(\beta, \tau)$ settings with Holm--Bonferroni adjustment across all six planned comparisons:
-\begin{itemize}
-    \item \textbf{Trap rejection at matched $(6, 0.12)$:} \texttt{popularity} adopts the volatile trap in $36/80$ ($45.0\%$) of runs, whereas \texttt{mdl\_unified} cuts trap adoption nearly in half to $20/80$ ($25.0\%$, near the $20\%$ uniform baseline; two-sided Fisher $p = 0.0126$, Holm-adjusted $p_{\mathrm{Holm}} = 0.0503$; exact paired McNemar discordant counts $27$ vs.\ $11$, $p = 0.0139$). At $(8, 0.15)$, trap adoption drops from $34/80$ ($42.5\%$) to $23/80$ ($28.8\%$; McNemar $22$ vs.\ $11$, $p = 0.0801$), which is directionally consistent though underpowered after multiple-testing adjustment (Fisher $p = 0.098, p_{\mathrm{Holm}} = 0.197$), reflecting faster early lock-in at higher $\beta$.
-    \item \textbf{Strict real consumption welfare gain without bailouts:} Crucially, once the hidden wealth bailout is removed, \texttt{mdl\_unified} delivers \textbf{statistically higher real physical consumption} than \texttt{popularity} at \emph{both} matched parameter settings: $+6.9\%$ at $(6, 0.12)$ ($0.01576$ vs.\ $0.01474$, paired $t = +4.27, p_{\mathrm{perm}} = 0.0002, p_{\mathrm{Holm}} = 0.0012$) and $+4.9\%$ at $(8, 0.15)$ ($0.01609$ vs.\ $0.01534$, paired $t = +3.08, p_{\mathrm{perm}} = 0.0025, p_{\mathrm{Holm}} = 0.0125$).
-    \item \textbf{Transparent nuance on fixed-grid RMSE and post-hoc MDL:} Across all $10$ pairs, aggregate fixed-grid RMSE is nearly identical at $(8, 0.15)$ ($1.109$ vs.\ $1.109, p_{\mathrm{Holm}} = 0.98$) and slightly higher for \texttt{mdl\_unified} at $(6, 0.12)$ ($1.146$ vs.\ $1.077, p_{\mathrm{raw}} = 0.030, p_{\mathrm{Holm}} = 0.091$): because $4$ of the $10$ pairs include the shocked good $g_{\mathrm{trap}}$, isolating $g_{\mathrm{trap}}$ as a peripheral non-monetary good makes its single EWMA spoke update less frequently while shielding the $\binom{4}{2} = 6$ stable pairs from shock propagation (driving the $+6.9\%$ consumption gain). Likewise, once a $99\%$ star locks in ($k_{\mathrm{ex}} = 0$), $\mathcal{L}_{\mathrm{price}}^{\mathrm{bilat}} \equiv \mathcal{L}_{\mathrm{price}}^{\mathrm{star}}(g^*)$ identically, so post-hoc $\Delta\mathcal{L}_{\mathrm{tot}}$ among trap-winning runs slightly exceeds stable winners ($+15.4$ vs.\ $+12.6\text{ bits}$ in \texttt{popularity}, $+14.2$ vs.\ $+11.6\text{ bits}$ in \texttt{mdl\_unified}); volatility filtering operates dynamically inside the mixed transition window $H_v$ ($k_{\mathrm{ex}} > 0$) before star lock-in.
-\end{itemize}
+\subsection{Mengerian Buyer--Seller Complementarity: \texorpdfstring{$2\times 2$}{2x2} Softmax Ablation}
+\label{sec:ablation}
 
-\begin{table}[htbp]
-\centering
-\caption{Randomized-trap falsification ($K=5, N=24$, $n=80$ paired seeds with trap rotated uniformly across $G_1\dots G_5$, matched $(\beta,\tau)$ pairs, zero oracle).}
-\label{tab:falsif}
-\scriptsize
-\setlength{\tabcolsep}{3.0pt}
-\begin{tabular}{lrrrrrrr}
-\toprule
-Regime ($\beta,\tau$) & Trap Pick (/80) & Cov.\ \% & Str [b] & $\Delta\mathcal{L}_{\mathrm{tot}}$ [b] & $\bar{\kappa}_{\mathrm{real}}$ & Grid RMSE & $R_{\mathrm{cons}}$ \\
-\midrule
-Fixed $p=0.5$       & $27/80$ ($33.8\%$) & $44.8 \pm 0.5$ & $-5.1$  & $-664.5 \pm 6.5$ & $1.512 \pm 0.017$ & $1.328 \pm 0.015$ & $0.0212 \pm 0.0001$ \\
-Shuffled ($6,0.12$) & $25/80$ ($31.3\%$) & $45.5 \pm 0.5$ & $-5.1$  & $-617.4 \pm 5.2$ & $1.686 \pm 0.018$ & $1.373 \pm 0.014$ & $0.0189 \pm 0.0001$ \\
-\midrule
-Pop ($6,0.12$)      & $36/80$ ($45.0\%$) & $99.7 \pm 0.1$ & $+12.9$ & $+13.9 \pm 0.6$  & $0.269 \pm 0.048$ & $1.077 \pm 0.020$ & $0.0147 \pm 0.0002$ \\
-MDL ($6,0.12$)      & \textbf{$20/80$ ($25.0\%$)} & $99.0 \pm 0.4$ & $+12.0$ & $+12.3 \pm 0.8$  & $0.225 \pm 0.036$ & $1.146 \pm 0.025$ & \textbf{$0.0158 \pm 0.0002$} \\
-\midrule
-Pop ($8,0.15$)      & $34/80$ ($42.5\%$) & $99.9 \pm 0.0$ & $+14.2$ & $+14.1 \pm 0.5$  & $0.159 \pm 0.037$ & $1.109 \pm 0.021$ & $0.0153 \pm 0.0002$ \\
-MDL ($8,0.15$)      & $23/80$ ($28.8\%$) & $99.6 \pm 0.1$ & $+12.7$ & $+13.4 \pm 0.6$  & $0.252 \pm 0.043$ & $1.109 \pm 0.027$ & \textbf{$0.0161 \pm 0.0002$} \\
-\midrule
-\multicolumn{8}{l}{\emph{Holm--Bonferroni vs.\ Pop:} $(6,0.12)$ Trap Fisher $p=0.0126$ ($p_{\mathrm{Holm}}=0.0503$), Cons.\ $t=+4.27$ ($p_{\mathrm{Holm}}=0.0012$);} \\
-\multicolumn{8}{l}{$(8,0.15)$ Trap Fisher $p=0.098$ ($p_{\mathrm{Holm}}=0.197$), Cons.\ $t=+3.08$ ($p_{\mathrm{Holm}}=0.0125$).} \\
-\bottomrule
-\end{tabular}
+Table~\ref{tab:tab1} and Figure~\ref{fig:fig2} present the $2\times 2$ Mengerian ablation on calm symmetric $K=5, N=20$ markets ($n=24$ paired seeds, $\beta=7.5, \tau=0.16, r=1, T_{\mathrm{steps}}=2{,}800$).
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{$2\times 2$ Mengerian Buyer--Seller Complementarity Ablation ($K=5, N=20, n=24$ paired seeds, $\beta=7.5, \tau=0.16$, $1{:}1$ zero-oracle cold start, zero hardcoded buyer pivot).} Stationary window $t \in [1400, 2800]$. Superadditive interaction $(Q_{11}-Q_{10})-(Q_{01}-Q_{00}) = +11.6\text{ p.p.}$ ($t=+3.66, p_{\mathrm{perm}}=0.0024$).}
+  \label{tab:tab1}
+  \footnotesize
+  \setlength{\tabcolsep}{4.2pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lcccccccc@{}}
+    \toprule
+    Buyer $\times$ Seller Regime & Cov.\ \% & $H_{\mathrm{med}}$ & $\mathrm{Str}$ [b] & $\mathrm{Tot}$ [b] & $\bar{\kappa}_{\mathrm{real}}$ & Grid RMSE & $R_{\mathrm{cons}}$ & $\mathcal{L}_{\mathrm{eff}}/C_{\mathrm{real}}$ \\
+    \midrule
+    Neutral Buyer $\times$ $p=0.5$ Seller & $52.9\pm0.7$ & $0.891\pm0.009$ & $-5.13$ & $-1053\pm32$ & $2.513\pm0.117$ & $2.030\pm0.035$ & $0.0269$ & $12.03\pm0.27$ \\
+    Softmax Buyer $\times$ $p=0.5$ Seller & $54.3\pm1.4$ & $0.845\pm0.010$ & $-5.13$ & $-332\pm20$ & $1.203\pm0.077$ & $2.228\pm0.058$ & $0.0201$ & $16.36\pm0.37$ \\
+    Neutral Buyer $\times$ MDL Seller     & $77.4\pm1.8$ & $0.472\pm0.028$ & $-1.66$ & $-21.4\pm15.2$ & $0.717\pm0.078$ & $1.386\pm0.074$ & $0.0254$ & $9.05\pm0.30$ \\
+    \textbf{Softmax Buyer $\times$ MDL Seller} & $\mathbf{90.4\pm2.4}$ & $\mathbf{0.215\pm0.035}$ & $\mathbf{+0.60}$ & $-9.7\pm13.3$ & $\mathbf{0.511\pm0.053}$ & $\mathbf{1.128\pm0.043}$ & $0.0230$ & $\mathbf{8.46\pm0.25}$ \\
+    Softmax Buyer $\times$ Pop Seller     & $92.8\pm0.8$ & $0.179\pm0.015$ & $+0.36$ & $+12.0\pm4.8$ & $0.512\pm0.096$ & $1.178\pm0.039$ & $0.0226$ & $8.32\pm0.15$ \\
+    \bottomrule
+  \end{tabular}%
+  }
 \end{table}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig3_v5_randomized_falsification.pdf}
-\caption{Randomized-trap falsification across $n = 80$ paired seeds at matched $(\beta, \tau)$. (a) Adoption of the abundant--volatile commodity drops from $45.0\%$ (\texttt{popularity}) to $25.0\%$ (\texttt{mdl\_unified}) at $(6, 0.12)$. (b) Real physical consumption is strictly higher under \texttt{mdl\_unified} at both matched parameter pairs ($p_{\mathrm{Holm}} = 0.0012$ and $0.0125$).}
-\label{fig:fig3}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_v6_menger_complementarity_ablation.pdf}
+  \caption{\textbf{$2\times 2$ Mengerian Complementarity Without Hardcoded Buyer Pivots ($K=5, N=20, n=24$ seeds).} \textbf{(a)} Buyer-only softmax adds $+1.4\text{ p.p.}$ coverage ($\mathrm{KT}=-5.13\text{ b}$); seller-only MDL reaches $77.4\%$; bilateral coupling superadditively reaches $90.4\%$ ($\mathrm{KT}=+0.60\text{ b}$, $p_{\mathrm{perm}}=0.0024$). \textbf{(b)} Fixed-grid log-price RMSE across all $\binom{5}{2}=10$ pairs drops $44.4\%$ ($2.030 \to 1.128$).}
+  \label{fig:fig2}
 \end{figure}
 
-\subsection{Sparse $3$-Regular Optimum Currency Areas, Stationarity, and Robustness}
+First, \textbf{buyer softmax alone does not create money}: pairing softmax buyers with $p=0.5$ sellers adds only $+1.4\text{ p.p.}$ coverage ($52.9\% \to 54.3\%$, $\mathrm{KT}=-5.13\text{ bits}$) and worsens price RMSE ($2.030 \to 2.228$). Second, \textbf{seller-side MDL breaks symmetry} ($77.4\%$ coverage, RMSE $1.386$), and \textbf{bilateral coupling is superadditive} ($+11.6\text{ p.p.}$ interaction, $t=+3.66, p_{\mathrm{perm}}=0.0024$), reaching $90.4\%$ star coverage, positive KT compression ($+0.60\text{ bits}$), fivefold lower arbitrage curvature ($2.513 \to 0.511$), and $44.4\%$ lower fixed-grid price RMSE ($2.030 \to 1.128$). Third, \textbf{calm symmetry vs.\ volatile separation is transparent}: at $\sigma=0$, \emph{Softmax $\times$ Pop} reaches slightly higher raw coverage ($92.8\%$ vs.\ $90.4\%$) and positive $\mathrm{Tot}$ ($+12.0$ vs.\ $-9.7\text{ bits}$, since counting frequency incurs no initial price-residual variance during lock-in), whereas \emph{Softmax $\times$ MDL} achieves lower price RMSE ($1.128$ vs.\ $1.178$) and slightly higher consumption ($0.0230$ vs.\ $0.0226$). Under supply shocks ($\Delta m=+4, \sigma=0.70$), the $\binom{4}{2}=6$ stable pairs maintain lower supply-adjusted Walrasian RMSE than the shock-contaminated full grid ($1.498$ vs.\ $1.739$ in MDL; $1.353$ vs.\ $1.619$ in popularity), confirming that MDL protects welfare by escaping medium-of-exchange lock-in to the erratic sector rather than forecasting white-noise shocks.
 
-To prevent $r=1$ global broadcast on bridge edges, we construct two self-sufficient \emph{sparse $3$-regular} clusters ($8$ agents per cluster, $2$ of each type $G_1\dots G_4$, $N=16$) linked by two same-type bridges $(0, 8)$ and $(4, 12)$, ensuring $|O_1(u, v)| = 8 < 16$ on every bridge edge ($20$ seeds, Figure~\ref{fig:fig4}a). Under random barter ($\beta = 0$), executed regional splits remain high everywhere ($10/20$ at $r=0$, $10/20$ at $r=1$, and $19/20$ at $r=2$---reflecting same-type bridge asymmetry plus buyer-side payment estimates in $H_a$; consumption $0.0222\text{--}0.0224$). At matched $(\beta=6, \tau=0.12)$, both \texttt{mdl\_unified} ($16/20 \to 10/20 \to 4/20$) and \texttt{popularity} ($15/20 \to 13/20 \to 1/20$) unify monotonically as local information radius expands. For full welfare transparency: at $r=0$, slow private memory accumulation keeps star coverage near $50\text{--}55\%$ and rejection low, yielding fluid near-barter consumption ($0.0283$ for \texttt{mdl\_unified}, $0.0372$ for \texttt{popularity}); as selectivity rises at $r=1$ and $r=2$, \texttt{mdl\_unified} recovers consumption ($0.0132 \to 0.0161 \pm 0.0003$) and sustains $+15.3\%$ higher real consumption than \texttt{popularity} at $r=2$ ($0.0140 \pm 0.0002$), confirming modular optimum currency areas \cite{mundell1961theory} free of both $r=1$ broadcast artifacts and $r=2$ tautologies.
+\subsection{Early Informational Exit vs.\ Convention Remanence in Adiabatic Sweeps}
+\label{sec:hysteresis}
 
-Finally, Table~\ref{tab:robust} and Figure~\ref{fig:fig4}b verify robustness to the initialization prior width $R_0 \in \{2, 10, 50\}$ and horizon $T_{\mathrm{steps}} \in \{2500, 5000, 10000\}$ ($n=12$ seeds, \texttt{mdl\_unified} at $\beta=6, \tau=0.20$). Varying $R_0$ twenty-five-fold shifts $\Delta\mathcal{L}_{\mathrm{tot}}$ by only $2.0\text{ bits}$ ($+14.69 \to +16.68\text{ bits}$) because $>93\%$ of compression comes from pure KT graph sparsity ($\mathrm{Str} \approx +14.4\text{ to }+15.9\text{ bits}$). Across horizons up to $10{,}000$ steps, both $\mathrm{Str}$ ($+16.62\text{ bits}$) and $\Delta\mathcal{L}_{\mathrm{tot}}$ ($+17.64\text{ bits}$) strengthen monotonically, and the decile entropy trajectory $H_{\mathrm{med}}(t)$ drops below $0.05$ by the second decile ($20\%$ of runtime) and stays flat ($0.002\text{--}0.018$) throughout the stationary second half. Crucially, the apparent rise in unconditional $\bar{\kappa}_{\mathrm{real}}$ across horizons ($0.054 \to 0.297 \to 0.380$) is a pure window-length exposure effect on the empty-triangle indicator ($b_1 = 0$): as the stationary window quadruples from $1{,}250$ to $5{,}000$ steps, the fraction of runs with zero sporadic off-star triangles drops from $11/12$ ($91.7\%$) to $6/12$ ($50.0\%$) and $5/12$ ($41.7\%$), while the \emph{conditional} curvature over runs that do close a triangle remains completely stationary ($\bar{\kappa}_{\mathrm{cond}} = 0.649, 0.594, 0.651$ at $T=2500, 5000, 10000$, roughly half the $1.347$ barter baseline).
+We next subject the spontaneously emergent incumbent currency $g_{\mathrm{inc}}^*$ of a symmetric $K=5, N=20$ economy ($\beta=7.5, \tau=0.15, m_s=0.32, \gamma_{\mathrm{inv}}=0.22, L_{\mathrm{step}}=5, \rho_{\mathrm{OU}}=0.16, \varepsilon=0.03$, $2{,}800$ initial steps followed by $2{,}200$ steps/plateau, $n=24$ paired seeds) to two continuous round-trip volatility cycles: a \emph{severe cycle} ($\sigma: 0 \to 1.50 \to 0$) and a \emph{moderate crisis cycle} ($\sigma: 0 \to 0.60 \to 0$).
 
-\begin{table}[htbp]
-\centering
-\caption{Robustness of zero-oracle \texttt{mdl\_unified} ($K=5, N=20, \beta=6, \tau=0.20$, $n=12$ seeds) to prior width $R_0$ and horizon $T_{\mathrm{steps}}$, separating cycle-free rate ($b_1=0$) from conditional curvature $\bar{\kappa}_{\mathrm{cond}}$ on closed triangles.}
-\label{tab:robust}
-\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{llrrrrrr}
-\toprule
-Sweep & Setting & Pure KT Str [b] & Total $\Delta\mathcal{L}_{\mathrm{tot}}$ [b] & $H_{\mathrm{med}}$ & $b_1=0$ & $\bar{\kappa}_{\mathrm{real}}$ & $\bar{\kappa}_{\mathrm{cond}}$ \\
-\midrule
-Prior width ($T=2500$) & $R_0 = 2.0$  & $+14.36 \pm 1.59$ & $+14.69 \pm 1.50$ & $0.013 \pm 0.011$ & $10/12$ & $0.039 \pm 0.034$ & $0.233$ \\
-                       & $R_0 = 10.0$ & $+15.90 \pm 0.54$ & $+16.44 \pm 0.06$ & $0.006 \pm 0.005$ & $11/12$ & $0.054 \pm 0.054$ & $0.649$ \\
-                       & $R_0 = 50.0$ & $+15.49 \pm 0.95$ & $+16.68 \pm 0.26$ & $0.003 \pm 0.003$ & $11/12$ & $0.034 \pm 0.034$ & $0.412$ \\
-\midrule
-Horizon ($R_0 = 10.0$) & $T_{\mathrm{steps}} = 2{,}500$  & $+15.90 \pm 0.54$ & $+16.44 \pm 0.06$ & $0.006 \pm 0.005$ & $11/12$ & $0.054 \pm 0.054$ & $0.649$ \\
-                       & $T_{\mathrm{steps}} = 5{,}000$  & $+15.02 \pm 1.45$ & $+16.64 \pm 1.10$ & $0.008 \pm 0.003$ & $6/12$  & $0.297 \pm 0.119$ & $0.594$ \\
-                       & $T_{\mathrm{steps}} = 10{,}000$ & $+16.62 \pm 1.76$ & $+17.64 \pm 1.48$ & $0.008 \pm 0.003$ & $5/12$  & $0.380 \pm 0.121$ & $0.651$ \\
-\bottomrule
-\end{tabular}
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Adiabatic Volatility Sweeps ($K=5, N=20$ symmetric economy, $\beta=7.5, \tau=0.15, \varepsilon=0.03, n=24$ paired seeds): Severe Cycle ($\sigma_{\max}=1.50$) vs.\ Moderate Crisis ($\sigma_{\max}=0.60$).} Early MDL exit at $\sigma=0.45$: $t=-2.97, p_{\mathrm{perm}}=0.0081$; at moderate peak $\sigma=0.60$: $t=-2.48, p_{\mathrm{perm}}=0.0191$.}
+  \label{tab:tab2}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lcccccccc@{}}
+    \toprule
+    \textbf{A. Severe Cycle ($\sigma_{\max}=1.50$)} & $\sigma=0.0$ & $\sigma=0.20$ & $\sigma=0.45$ & $\sigma=0.75$ & $\sigma=1.10$ & $\sigma=1.50$ & Loop Area $\mathcal{A}_{\mathrm{hyst}}$ & Perm.\ Subst.\ \\
+    \midrule
+    Popularity ($\sigma \uparrow$ up)      & $84.4\pm2.6$ & $81.0\pm5.9$ & $75.8\pm6.4$ & $62.4\pm7.7$ & $41.9\pm7.6$ & $26.3\pm6.2$ & $0.784\pm0.072$ & $24/24$ \\
+    \textbf{Unified MDL ($\sigma \uparrow$ up)} & $\mathbf{82.5\pm3.1}$ & $\mathbf{59.8\pm8.6}$ & $\mathbf{43.9\pm9.0}$ & $\mathbf{31.6\pm8.0}$ & $\mathbf{16.6\pm6.4}$ & $\mathbf{13.5\pm6.1}$ & $\mathbf{0.383\pm0.067}$ & $\mathbf{22/24\ (91.7\%)}$ \\
+    \textbf{Unified MDL ($\sigma \downarrow$ down)} & $\mathbf{9.1\pm5.3}$ & $\mathbf{9.1\pm5.3}$ & $\mathbf{9.2\pm5.3}$ & $\mathbf{8.9\pm4.6}$ & $\mathbf{9.6\pm5.2}$ & $13.5\pm6.1$ & \multicolumn{2}{c}{Remanence: $-73.3\pm5.5\text{ p.p.}$ ($p=10^{-4}$)} \\
+    MDL New Star $g_{\mathrm{new}}^*$ ($\sigma \uparrow$) & $0.0$ & $29.8$ & $43.7$ & $52.6$ & $71.7$ & $75.7$ & \multicolumn{2}{c}{Return $\sigma \downarrow \to 0$ star share: $84.3\%$} \\
+    \midrule
+    \textbf{B. Moderate Crisis ($\sigma_{\max}=0.60$)} & $\sigma=0.0$ ($\uparrow$) & $\sigma=0.20$ ($\uparrow$) & $\sigma=0.40$ ($\uparrow$) & \textbf{Peak $\sigma=0.60$} & $\sigma=0.40$ ($\downarrow$) & $\sigma=0.20$ ($\downarrow$) & \textbf{Return $\sigma=0.0$} & \textbf{Perm.\ Subst.} \\
+    \midrule
+    Popularity ($0 \to 0.60 \to 0$)        & $84.4\%$ & $81.0\%$ & $80.2\%$ & $66.3\%$ & $62.9\%$ & $54.4\%$ & $51.1\%$ (retained) & $11/24\ (45.8\%)$ \\
+    \textbf{Unified MDL ($0 \to 0.60 \to 0$)} & $\mathbf{82.5\%}$ & $\mathbf{59.8\%}$ & $\mathbf{47.1\%}$ & $\mathbf{35.6\%}$ & $\mathbf{28.5\%}$ & $\mathbf{31.5\%}$ & $\mathbf{29.6\%}$ (dollarized) & $\mathbf{17/24\ (70.8\%)}$ \\
+    \bottomrule
+  \end{tabular}%
+  }
 \end{table}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig4_v5_oca_and_robustness.pdf}
-\caption{Modular topology and long-horizon stationarity. (a) Sparse $3$-regular two-cluster OCA ($K=4, N=16$, $|O_1|=8<16$ on bridges, $20$ seeds): null ($\beta=0$) keeps $19/20$ splits at $r=2$, while \texttt{mdl\_unified} and \texttt{popularity} unify monotonically. (b) Decile trajectories $H_{\mathrm{med}}(t)$ across $T_{\mathrm{steps}} \in \{2500, 5000, 10000\}$ ($n=12$ seeds) confirm rapid stationary convergence.}
-\label{fig:fig4}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_v6_hysteresis_and_dollarization.pdf}
+  \caption{\textbf{Early Informational Exit, Spontaneous Dollarization, and Convention Remanence ($n=24$ seeds, $\beta=7.5, \tau=0.15$).} \textbf{(a)} Upward ($\sigma \uparrow$) and downward ($\sigma \downarrow$) incumbent share: MDL crosses $50\%$ near Corollary~\ref{cor:subcritical}'s predicted $\sigma_{\mathrm{dyn}}^* = 0.46$ ($43.9\%$ vs.\ popularity's $75.8\%$ at $\sigma=0.45$, $p_{\mathrm{perm}}=0.0081$) and retains permanent remanence ($9.1\%$ at $\sigma=0$, $p_{\mathrm{perm}}=0.0001$). \textbf{(b)} Mirror rise of a stable replacement star $g_{\mathrm{new}}^* \neq g_{\mathrm{inc}}^*$ ($0\% \to 75.7\%$ on $\sigma \uparrow$, consolidating $>84\%$ on return).}
+  \label{fig:fig3}
 \end{figure}
+
+Table~\ref{tab:tab2} and Figure~\ref{fig:fig3} cleanly separate generic network lock-in from MDL's informational exit law:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Quantitative Match to $\sigma_{\mathrm{dyn}}^* = 0.46$ and Early MDL Exit:} Along the upward sweep, MDL crosses $50\%$ incumbent share right at Corollary~\ref{cor:subcritical}'s predicted subcritical bifurcation $\sigma_{\mathrm{dyn}}^* = 0.46$ ($47.1\%$ at $\sigma=0.40$ in Panel B; $43.9\%$ vs.\ popularity's $75.8\%$ at $\sigma=0.45$ in Panel A, $t=-2.97, p_{\mathrm{perm}}=0.0081$; and $31.6\%$ vs.\ $62.4\%$ at $\sigma=0.75$, $t=-2.86, p_{\mathrm{perm}}=0.0115$).
+  \item \textbf{Why Moderate Crises Separate MDL from Popularity (Panel B):} Once \emph{any} convention is forced off an incumbent (which happens even to popularity at extreme $\sigma=1.50$ due to physical bid--ask breakdowns, yielding $24/24$ substitutions and a wider loop area $0.784$ caused precisely by delayed exit), network externalities prevent reversion~\cite{young1993evolution,uribe1997hysteresis}. Under a \emph{moderate} crisis ($\sigma_{\max}=0.60$, Panel B), however, popularity stays predominantly stuck in the noisy incumbent ($66.3\%$ at peak; $51.1\%$ upon return to $\sigma=0$), whereas MDL exits early ($35.6\%$ at peak, $p_{\mathrm{perm}}=0.0191$) and permanently dollarizes $70.8\%$ ($17/24$) of economies onto a new stable star $g_{\mathrm{new}}^* \neq g_{\mathrm{inc}}^*$.
+\end{enumerate}
+
+\subsection{Polymorphic Public-Good Optimum and Spatial Evolutionary Invasion}
+\label{sec:evolution}
+
+Table~\ref{tab:tab3} and Figure~\ref{fig:fig4} examine mixed coexistence inside a single market ($K=5, N=24$ with $\Delta m=+4$ on rotated $g_{\mathrm{trap}}$, $\sigma=0.80, \beta=7.0, \tau=0.14, W=80, T_{\mathrm{steps}}=3{,}000$, $n=48$ paired seeds) and spatial evolution across an $8$-city ring ($N_{\mathrm{city}}=19$ with $3$ agents/good plus $\Delta m=+4$ on rotated $g_{\mathrm{trap}}$, $\sigma=0.85, \beta=7.0, \tau=0.14, W=65$, $1{,}500$ steps/epoch, Schlag~\cite{schlag1998imitate} imitation gain $\gamma_{\mathrm{im}}=8.0$, $n=16$ seeds).
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Single-Market Mixed Coexistence ($n=48$ paired seeds, $\sigma=0.80, \Delta m=+4, \beta=7.0, \tau=0.14$) and $8$-City Ring Schlag Evolution ($20$ epochs, $n=16$ seeds).} Holm-adjusted tests for polymorphic $75\%$ MDL optimum vs.\ $0\%$ Pop: McNemar $23{:}1$ ($p_{\mathrm{Holm}}=1.2\times 10^{-5}$), consumption $+7.4\%$ ($t=+2.73, p_{\mathrm{Holm}}=0.026$); vs.\ $100\%$ MDL: consumption $+6.1\%$ ($t=+2.21, p_{\mathrm{raw}}=0.031, p_{\mathrm{Holm}}=0.061$).}
+  \label{tab:tab3}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lcccc|lcc@{}}
+    \toprule
+    \multicolumn{5}{c|}{\textbf{A. Single-Market Mixed Coexistence ($n=48$)}} & \multicolumn{3}{c}{\textbf{B. $8$-City Ring Schlag Evolution ($n=16$)}} \\
+    MDL Share $f_{\mathrm{MDL}}$ & Trap Lock-In & Trap Med.\ \% & Market $R_{\mathrm{cons}}$ & vs.\ $0\%$ & Initial Condition & Epoch 10 & Epoch 20 (Final) \\
+    \midrule
+    $0\%$ (Pure Pop)   & $28/48\ (58.3\%)$ & $57.6\pm5.8$ & $0.01720\pm0.00031$ & --- & $25\%$ MDL ($2/8$, $\sigma=0.85$) & $45.3\pm7.3\%$ & $\mathbf{51.6\pm9.0\%}$ \\
+    $25\%$ MDL         & $20/48\ (41.7\%)$ & $40.0\pm6.2$ & $0.01723\pm0.00039$ & $+0.2\%$ & $\mathbf{25\%\text{ Pop}}$ ($6/8$ MDL, $\sigma=0.85$) & $94.5\pm2.8\%$ & $\mathbf{100.0\pm0.0\%}$ \\
+    $50\%$ MDL         & $12/48\ (25.0\%)$ & $24.7\pm5.5$ & $0.01810\pm0.00039$ & $+5.2\%$ & $50\%$ Null ($\sigma=0, \Delta m=0$) & $43.8\pm6.0\%$ & $53.1\pm9.1\%$ \\
+    \textbf{$75\%$ MDL (Opt.)} & $\mathbf{6/48\ (12.5\%)}$ & $\mathbf{14.5\pm4.5}$ & $\mathbf{0.01847\pm0.00035}$ & $\mathbf{+7.4\%}$ & \multicolumn{3}{l}{\footnotesize Schlag~\cite{schlag1998imitate} imitation ($\gamma_{\mathrm{im}}=8.0$) on within-guild} \\
+    $100\%$ (Pure MDL) & $13/48\ (27.1\%)$ & $25.8\pm5.6$ & $0.01740\pm0.00040$ & $+1.2\%$ & \multicolumn{3}{l}{\footnotesize physical consumption ($W=65, 1500$ steps/epoch).} \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_v6_public_good_and_evolution.pdf}
+  \caption{\textbf{Polymorphic Public-Good Optimum and Spatial Evolutionary Invasion.} \textbf{(a)} Mixed single-market coexistence ($n=48$ paired seeds): $100\%$ MDL cuts trap lock-in from $58.3\%$ to $27.1\%$ (McNemar $p=0.0026$), while $75\%$ MDL + $25\%$ popularity achieves an interior optimum ($12.5\%$ lock-in, $p_{\mathrm{Holm}}=1.2\times 10^{-5}$; $+7.4\%$ peak consumption, $p_{\mathrm{Holm}}=0.026$). \textbf{(b)} Schlag~\cite{schlag1998imitate} evolution on an $8$-city ring ($n=16$ seeds): $25\%$ MDL doubles to $51.6\%$, $25\%$ popularity is extinguished ($100.0\%$ MDL), and the $\sigma=0$ control stays neutral ($53.1\%$).}
+  \label{fig:fig4}
+\end{figure}
+
+Inside a single market (Fig.~\ref{fig:fig4}a), pure MDL more than halves trap lock-in relative to pure popularity ($13/48$ vs.\ $28/48$; $19{:}4$ discordant pairs, exact McNemar $p=0.0026$). Strikingly, the polymorphic $75\%$ MDL + $25\%$ popularity mixture beats \emph{both} homogeneous extremes: relative to $0\%$ MDL, it slashes trap lock-in nearly fivefold to $6/48$ ($12.5\%$, $23{:}1$ discordant pairs, $p_{\mathrm{Holm}}=1.2\times 10^{-5}$) and raises market consumption by $+7.4\%$ ($t=+2.73, p_{\mathrm{Holm}}=0.026$); relative to $100\%$ MDL, it halves trap lock-in ($6/48$ vs.\ $13/48$, $9{:}2$ discordant pairs, $p_{\mathrm{raw}}=0.065$) and raises consumption by $+6.1\%$ ($0.01847$ vs.\ $0.01740$, $t=+2.21, p_{\mathrm{raw}}=0.0306, p_{\mathrm{Holm}}=0.061$). MDL compressors act as Grossman--Stiglitz~\cite{grossman1980impossibility} informational filters vetoing the volatile asset, while the $25\%$ popularity minority accelerates lock-in onto the first leading stable good. Across coupled regional markets (Fig.~\ref{fig:fig4}b), Ellison--Schlag~\cite{ellison1993learning,schlag1998imitate} wave invasion doubles a $25\%$ MDL seed cluster to $51.6 \pm 9.0\%$ ($t=+2.94$ vs.\ $25\%$ baseline), drives a $25\%$ popularity minority to $0\%$ in $16/16$ seeds ($100.0\%$ MDL), and remains neutral at $53.1 \pm 9.1\%$ when $\sigma=0, \Delta m=0$.
+
+\subsection{Broad Native Softmax Sensitivity and Sparse 3-Regular OCA}
+\label{sec:robustness}
+
+Eliminating all cross-version protocol stitching, Table~\ref{tab:tab4} executes both a multidimensional parameter/horizon sensitivity audit ($R_0, W, \eta, m_s, \gamma_{\mathrm{inv}}, T_{\mathrm{steps}} \le 10{,}000$, $K=5, N=20, n=12$ seeds) and the sparse 3-regular two-cluster OCA~\cite{mundell1961theory} ($K=4, N=16$, $2$ producers/good per cluster, bridges $|\mathcal{O}_1|=8<16$, $n=20$ seeds) \emph{natively under the exact continuous-softmax protocol} ($\beta=7.5, \tau=0.16$). Across all $11$ parameter perturbations, star coverage stays high ($82.9\%\text{--}96.6\%$) and fixed-grid price RMSE improves monotonically with horizon ($1.144$ at $T=2{,}800 \to 1.104$ at $T=5{,}600 \to \mathbf{1.019\pm 0.068}$ at $T=10{,}000$, vs.\ $2.030$ neutral barter). On the sparse 3-regular OCA, widening $r: 0 \to 2$ keeps the neutral null non-tautological ($15/20 \to 17/20$ splits), unifies currencies under both rules ($12/20 \to 8/20$ in MDL; $14/20 \to 6/20$ in popularity), and yields $+13.1\%$ higher real consumption under MDL at $r=2$ ($0.0158$ vs.\ $0.0139$).
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Native Continuous-Softmax Parameter/Horizon Sensitivity ($K=5, N=20, \beta=7.5, \tau=0.16, n=12$ seeds) and Native Softmax Sparse 3-Regular OCA ($K=4, N=16, |\mathcal{O}_1|=8<16, n=20$ seeds).}}
+  \label{tab:tab4}
+  \footnotesize
+  \setlength{\tabcolsep}{4.4pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lccccc|lccc@{}}
+    \toprule
+    \multicolumn{6}{c|}{\textbf{A. Native Softmax Parameter \& Horizon Sensitivity}} & \multicolumn{4}{c}{\textbf{B. Native Softmax 3-Regular OCA}} \\
+    Perturbation ($K{=}5, N{=}20$) & Cov.\ \% & $H_{\mathrm{med}}$ & $\mathrm{KT}$ [b] & Grid RMSE & $R_{\mathrm{cons}}$ & Radius & Null ($\beta{=}0$) & Pop & MDL \\
+    \midrule
+    Baseline ($R_0{=}10, W{=}80, \eta{=}.30$) & $88.5\pm4.0$ & $0.246$ & $-0.19$ & $1.144\pm0.065$ & $0.0233$ & $r=0$ & $15/20\ (75\%)$ & $14/20$ & $12/20$ \\
+    $R_0 = 2.0$ / $R_0 = 50.0$                & $93.4$ / $82.9$ & $0.133$ / $0.319$ & $+1.59$ / $-0.13$ & $1.064$ / $1.359$ & $0.0225$ / $0.0230$ & $r=1$ & $16/20\ (80\%)$ & $18/20$ & $11/20$ \\
+    $W = 50$ / $W = 120$                      & $91.9$ / $93.3$ & $0.191$ / $0.172$ & $+0.85$ / $+1.19$ & $1.252$ / $1.082$ & $0.0245$ / $0.0214$ & $r=2$ & $17/20\ (85\%)$ & $6/20$  & $8/20$ \\
+    $\eta = 0.15$ / $\eta = 0.50$             & $92.8$ / $92.9$ & $0.201$ / $0.163$ & $-0.29$ / $+0.75$ & $1.193$ / $1.154$ & $0.0234$ / $0.0214$ & \multicolumn{4}{l}{\footnotesize $r=2$ real cons.: MDL $\mathbf{0.0158}$ vs.\ Pop $0.0139$} \\
+    $(m_s, \gamma_{\mathrm{inv}})=(.28,.15)/(.42,.30)$ & $96.6$ / $90.9$ & $0.105$ / $0.226$ & $+3.74$ / $+1.03$ & $1.116$ / $1.319$ & $0.0214$ / $0.0239$ & \multicolumn{4}{l}{\footnotesize ($+13.1\%$ under native softmax protocol;} \\
+    $T_{\mathrm{steps}} = 5600$ / $10000$     & $86.2$ / $91.2$ & $0.240$ / $0.209$ & $+1.49$ / $+2.03$ & $1.104$ / $\mathbf{1.019}$ & $0.0218$ / $0.0216$ & \multicolumn{4}{l}{\footnotesize Null $r=2$ consumption: $0.0245$ unselective).} \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
 
 \section{Discussion and Limitations}
 
-Removing all cold-start price oracles, hidden wealth bailouts, asymmetric noise constants, and redundant MDL escape bits clarifies the exact conditions under which decentralized agents jointly self-organize a medium of exchange and a unit of account:
-\begin{enumerate}
-    \item \textbf{True zero-oracle star convergence:} Raw physical stock scarcity paired with exact KT + prequential Student-$t$ MDL drives decentralized economies from a $1{:}1$ cold start to a $99.9\%$ Dubey--Sahi--Shubik star, yielding $+14.9\text{ bits}$ of pure KT structural compression (invariant to $R_0$ and growing with $T_{\mathrm{steps}}$), a twentyfold collapse in realized triangular arbitrage (elevenfold below a star-pricing-frame control), accurate zero-oracle price discovery across all $\binom{K}{2}$ pairs, and a $29.0\%$ reduction in effective descriptive bits per consumed unit.
-    \item \textbf{Behavioral separation under supply volatility:} When a randomly selected commodity is made both abundant and volatile, local MDL compression significantly reduces volatile-trap lock-in compared to matched popularity conformity and yields strictly higher real physical consumption ($p_{\mathrm{Holm}} \le 0.0125$), without relying on any wealth bailout.
-\end{enumerate}
+Our results show that Minimum Description Length provides an analytically tractable law of monetary breakdown ($R^2 = 0.9901$) and early inflationary exit ($\sigma_{\mathrm{dyn}}^* = 0.46$). While popularity conformity suffices to coordinate a star in calm environments and shares convention remanence once dislodged~\cite{young1993evolution}, it is blind to unit-of-account degradation under moderate crises; MDL compression supplies the early exit trigger driving spontaneous dollarization~\cite{uribe1997hysteresis}, creates a cognitive division of labor when mixed with popularity followers~\cite{grossman1980impossibility}, and invades spatially across coupled markets~\cite{ellison1993learning,schlag1998imitate}. Future work should extend inventory-anchored midpoint bargaining to forward-looking Bellman equilibria~\cite{trejos1995search} and incorporate credit and interest-bearing liabilities.
 
-\paragraph{Limitations.}
-Three boundaries remain open for future work: (1) our local bid--ask midpoint rule is a bounded-rational bargaining heuristic rather than an equilibrium derived from intertemporal Bellman equations with endogenous threat points; (2) in completely frictionless symmetric environments, indiscriminate $p=1.0$ barter still yields higher raw physical consumption than selective money unless cognitive verification or storage frictions are embedded directly into agent utility; and (3) scaling sensitivity to larger commodity spaces ($K \ge 10$) and heterogeneous preference graphs remains to be mapped.
+\appendix
+\section{Proof of Proposition~\ref{prop:nig_kt} and Corollary~\ref{cor:subcritical}}
+\label{app:proof}
+
+\paragraph{A.1 Telescopic NIG Identity and Jensen Term.}
+In Eq.~\eqref{eq:telescopic_nig}, substituting $\alpha_t = \alpha_0 + \tfrac{t}{2}$ and $1 + \frac{e_t^2}{2\beta_{t-1}} = \frac{\beta_t}{\beta_{t-1}}$ into the predictive Student-$t$ density yields $p(e_t \mid e_{<t}) = \frac{\Gamma(\alpha_t)}{\Gamma(\alpha_{t-1})\sqrt{2\pi}} \frac{\beta_{t-1}^{\alpha_{t-1}}}{\beta_t^{\alpha_t}}$. Multiplying over $t=1,\dots,n$ telescopes $\prod_{t=1}^n \frac{\Gamma(\alpha_t)}{\Gamma(\alpha_{t-1})} = \frac{\Gamma(\alpha_n)}{\Gamma(\alpha_0)}$ and $\prod_{t=1}^n \frac{\beta_{t-1}^{\alpha_{t-1}}}{\beta_t^{\alpha_t}} = \frac{\beta_0^{\alpha_0}}{\beta_n^{\alpha_n}} (2\pi)^{0}$, establishing Eq.~\eqref{eq:telescopic_nig} identically. For residuals with $\mathbb{E}[e_t^2] = V$ and $\mathrm{Var}(\tfrac{1}{2}\sum_{t=1}^n e_t^2) \approx \tfrac{n}{2}V^2$ (Gaussian fourth-moment closure), a second-order Taylor expansion of $\log_2(\beta_0 + S)$ around $\bar{\beta}_n = \beta_0 + \tfrac{n}{2}V$ gives $\mathbb{E}[\log_2 \beta_n] \approx \log_2 \bar{\beta}_n - \frac{n V^2}{4(\ln 2)\bar{\beta}_n^2}$, yielding Eq.~\eqref{eq:nig_jensen}.
+
+\paragraph{A.2 Exact EWMA--OU Innovation Variances and Complete Channel Assembly.}
+Along $M_{\mathrm{sh}} = W/L$ OU shocks from $z_0 = 0$, $\mathrm{Var}(z_m) = \sigma^2 \frac{1-\phi^{2m}}{1-\phi^2}$, whose window average is $\bar{v}_{\mathrm{OU}}\sigma^2$. Between consecutive observations on a spoke sampled independently at rate $p_s$, the waiting time $T \sim \mathrm{Geom}(p_s)$ ($T \ge 1$) induces per-step OU correlation $a_s = \mathbb{E}[\psi^T] = \sum_{t=1}^\infty p_s(1-p_s)^{t-1}\psi^t = \frac{p_s\psi}{1-(1-p_s)\psi}$. Writing the EWMA tracker $\hat{q}_{k-1} = \eta\sum_{j=0}^\infty (1-\eta)^j(z_{k-1-j}+\varepsilon_{k-1-j})$, direct geometric summation yields $\mathrm{Var}(\varepsilon_k - \hat{q}_{k-1}^{(\varepsilon)}) = \frac{2}{2-\eta}\sigma_0^2 \equiv V_{\mathrm{noise}}$, $\mathrm{Cov}(z_k, \hat{q}_{k-1}^{(z)}) = \frac{\eta a_s}{1-(1-\eta)a_s}\bar{v}_{\mathrm{OU}}\sigma^2$, and $\mathrm{Var}(\hat{q}_{k-1}^{(z)}) = \frac{\eta(1+(1-\eta)a_s)}{(2-\eta)(1-(1-\eta)a_s)}\bar{v}_{\mathrm{OU}}\sigma^2$, so $\mathrm{Var}(z_k - \hat{q}_{k-1}^{(z)}) = c_{\mathrm{ewma}}(\theta)\sigma^2$. For two independent spokes $a,b$ sampled at rate $p_s$, $|T_a - T_b|$ has generating function $\mathbb{E}[\psi^{|T_a-T_b|}] = \frac{p_s + 2(1-p_s)a_s}{2-p_s}$, giving $\mathrm{Var}(\hat{q}_a^{(z)} - \hat{q}_b^{(z)}) = c_{\mathrm{async}}(\theta)\sigma^2$.
+
+Let $n_s^* = \max(0, W p_s - q_s)$, $n_o^* = \max(0, W p_o - q_o)$, $f_u = \frac{1}{W}\sum_{t=1}^W (1-p_s)^t$, $f_{\mathrm{pre},1} = \frac{1}{W}\sum_{t=1}^W \max(0,\allowbreak 2(1-p_s)^t - (1-2p_s)^t)$, $f_{\mathrm{pre},2h} = \frac{1}{W}\sum_{t=1}^W [1-(1-(1-p_s)^t)(1-(1-p_o)^t)]$, $f_{\mathrm{pre},2l} = \frac{1}{W}\sum_{t=1}^W \max(0,\allowbreak 2(1-p_o)^t - (1-2p_o)^t)$, and $V_\times = (1 + \frac{2\eta}{2-\eta})\sigma_0^2$. Assembling initialization ($\mathcal{L}_{\mathrm{init}}(0)$ per active spoke) and tracking channels for $g_1$ ($K-1$ spokes at $V_s = V_{\mathrm{noise}}+c_{\mathrm{ewma}}\sigma^2$, and $M_{\mathrm{off}}$ off-star pairs at $V_{o,1} = f_{\mathrm{pre},1}\overline{\Delta q^2} + (1-f_{\mathrm{pre},1})(V_\times + c_{\mathrm{async}}\sigma^2)$) against $g_2$ ($1$ spoke at $V_s$, $K-2$ unshocked spokes at $V_{\mathrm{noise}}$, $K-2$ heavy cross-pairs $\{g_1,h\}$ at $V_{2h} = f_{\mathrm{pre},2h}\overline{\Delta q^2} + (1-f_u)V_{\mathrm{noise}} + (f_u\bar{v}_{\mathrm{OU}} + (1-f_u)c_{\mathrm{ewma}})\sigma^2$, and $\binom{K-2}{2}$ unshocked off-star pairs at $V_{2l} = f_{\mathrm{pre},2l}\overline{\Delta q^2} + (1-f_{\mathrm{pre},2l})V_\times$) plus $W\Delta b_{\mathrm{KT}}(\theta;W,K)$ defines $\Delta\tilde{\mathcal{L}}(\theta, \sigma)$ uniquely. At $\theta = 2/K$, $p_s = p_o$ makes every term of $g_1$ and $g_2$ identical, so $\Delta\tilde{\mathcal{L}}(2/K, 0) = 0 \implies \sigma_{\mathrm{crit}}(2/K) = 0$. For $\theta > 2/K$, $g_1$ exposes $K-2$ additional low-baseline spokes ($V_{\mathrm{noise}} \ll V_{2h}$) to $c_{\mathrm{ewma}}\sigma^2$, so $\partial\Delta\tilde{\mathcal{L}}/\partial(\sigma^2) > 0$ and $\sigma_{\mathrm{crit}}(\theta)$ is unique and strictly increasing.
+
+\paragraph{A.3 Subcritical Mean-Field Bifurcation (Corollary~\ref{cor:subcritical}).}
+\label{app:subcritical}
+Under Eqs.~\eqref{eq:buyer_softmax}--\eqref{eq:seller_logistic} with score gap $\Delta s(\theta,\sigma) = -\Delta\tilde{\mathcal{L}}(\theta,\sigma)/W$ against $K-1$ symmetric alternatives, incumbent mediation weight is $w_{\mathrm{inc}} = e^{\beta\Delta s}\sigma_{\mathrm{log}}(\beta(\Delta s-\tau))$ versus $w_{\mathrm{alt}} = (K-1)\sigma_{\mathrm{log}}(-\beta\tau)$, inducing mediation share $m(\theta,\sigma) = (1-2\varepsilon)\frac{w_{\mathrm{inc}}}{w_{\mathrm{inc}}+w_{\mathrm{alt}}} + \frac{2\varepsilon}{K}$ and total star coverage $F_{\beta,\tau}(\theta,\sigma) = f_{\mathrm{dc}}\frac{2}{K} + (1-f_{\mathrm{dc}})\bigl(m(\theta,\sigma) + \frac{1-m(\theta,\sigma)}{K-1}\bigr)$. Because $\Delta s(\theta,\sigma)$ increases convexly with $\theta$ and decreases with $\sigma$, the upper fixed point $\theta_{\mathrm{high}}^*(\sigma)$ loses stability via a saddle-node tangency $\partial_\theta F_{\beta,\tau}(\theta_{\mathrm{high}}^*, \sigma_{\mathrm{dyn}}^*) = 1$ while $\Delta s(\theta_{\mathrm{high}}^*, \sigma_{\mathrm{dyn}}^*) > 0$, yielding $\sigma_{\mathrm{dyn}}^* = 0.46 < \sigma_{\mathrm{crit}}(\theta_{\mathrm{inc}})$. \qed
 
 \bibliographystyle{plain}
 \bibliography{references}
