@@ -1,0 +1,4 @@
+hypergraph-rewriting-engine==1.0.0rc3.post2
+numpy>=2.0
+matplotlib>=3.9
+pytest>=8.0

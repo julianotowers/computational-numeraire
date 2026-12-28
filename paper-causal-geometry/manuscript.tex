@@ -1,0 +1,179 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+
+\title{The Causal Geometry of Liquidity and Memory:\\
+Branchial Early Warning Signals of Currency Collapse\\
+and Space--Time Money--Credit Duality}
+
+\author{Juliano Torres\thanks{Independent working preprint. Contact: \texttt{julianotorres2025@gmail.com}. Code, datasets, figure scripts, and automated tests: \url{https://github.com/julianotowers/computational-numeraire}.}}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Why should monetary economics care about multicomputational hypergraph rewriting \cite{wolfram2020class,wolfram2021multicomputation} when standard agent-based models (ABMs) already simulate single trajectories of decentralized exchange? We answer this question by demonstrating two genuinely multicomputational phenomena that cannot be formulated on a single realized trajectory without explicit \emph{branchial cones} and \emph{causal-graph light cones}: (1) \textbf{Branchial Early Warning Signals (EWS) of Currency Collapse:} along an economy undergoing gradual supply-volatility degradation of its incumbent num\'eraire ($n=40$ crisis runs vs.\ $n=40$ matched stable controls, $21/40$ collapses vs.\ $0/40$ false collapses), we measure two counterfactual forward-looking observables on the instantaneous multiway branching cone rooted at state $S(t)$---the \emph{branchial mediator entropy} $\mathcal{D}_B(t)$ and the \emph{critical-pair non-confluence rate} $\chi_{\mathrm{NC}}(t)$---validated structurally against exact 2-step multiway cones in \texttt{hgevolve} \cite{hgevolve2026}. Both counterfactual branchial observables reach their critical peak \emph{hundreds of steps earlier} than the trailing macroscopic mediation entropy $H_{\mathrm{med}}(t)$: $\mathcal{D}_B(t)$ peaks at $-297.6 \pm 69.3$ steps before collapse (paired vs.\ $H_{\mathrm{med}}$ at $-38.1 \pm 23.6$ steps: $t = -3.45, p_{\mathrm{perm}} = 0.0021$) and $\chi_{\mathrm{NC}}(t)$ peaks at $-240.5 \pm 73.2$ steps ($t = -2.60, p_{\mathrm{perm}} = 0.0155$), achieving pre-collapse crisis ROC-AUC of $0.90\text{--}0.92$ at $\Delta t = -100$ steps; and (2) \textbf{Space--Time Duality of Money and Credit in Causal Graphs:} formalizing Kocherlakota's ``Money is Memory'' theorem \cite{kocherlakota1998money} geometrically, we let \emph{spatial commodity tokens} (anonymous present-state hyperedges) compete endogenously against \emph{causal-graph credit} (verifying a buyer's contribution history along the past causal cone up to horizon $L_{\mathrm{causal}}$ at cost $c_{\mathrm{verify}}$ per hop). Mapping the full 2D phase diagram over $(L_{\mathrm{causal}}, c_{\mathrm{verify}})$ in $K=5, N=20$ ($16$ seeds/cell) reveals a sharp transition from $100\%$ spatial commodity money ($L=0$) to $87.5\%$ causal credit ($L=3, c_{\mathrm{verify}}=0.02$), dissolving the monetary convention ($H_{\mathrm{mon}}: 0.630 \to 0.773$) while lifting real physical consumption by $+74.8\%$ ($0.01039 \to 0.01815$), whereas raising verification cost to $c_{\mathrm{verify}}=0.90$ restores $86.8\%$ spatial money dominance. On small-world sparse $3$-regular networks ($K=4, N=16$, $20$ seeds), finite causal cones spontaneously stratify settlement into \emph{causal credit within the past light cone ($d \le L$: up to $60.9\%$ credit)} and \emph{anonymous spatial money across causally distant strangers ($d > L$: $100.0\%$ money)}.
+\end{abstract}
+
+\section{Introduction}
+
+Any application of Wolfram's multicomputational framework \cite{wolfram2020class,gorard2020some,wolfram2021multicomputation} to economics faces a sharp methodological challenge: \emph{what can multiway, branchial, and causal graphs measure or predict that a single-trajectory agent-based model (ABM) cannot?} Simply relabeling familiar search-theoretic equilibria \cite{menger1892origin,kiyotaki1989money,dubey2018money} in the vocabulary of hypergraphs and observers does not justify the formalism.
+
+A genuine multicomputational contribution must exploit structural objects that exist \emph{only} across branching counterfactual histories or explicit causal graphs. In this paper, we develop and test two such phenomena in decentralized monetary economies:
+
+\begin{enumerate}
+    \item \textbf{Counterfactual Branchial Early Warning Signals of Currency Collapse:} In complex systems, critical transitions are often preceded by early-warning signals \cite{scheffer2009early,yasutomi1995emergence}. Conventional economic indicators (such as trailing mediation entropy $H_{\mathrm{med}}(t)$ or dominant currency share) are \emph{backward-looking}: they measure trades that have already occurred. In a multiway rewriting system, however, every instantaneous economic state $S(t)$ anchors a \emph{forward-looking multiway cone} of counterfactual next transactions. When an incumbent num\'eraire begins losing stability under supply shocks, competing rewrite rules open overlapping \emph{non-confluent critical pairs} in branchial space long before realized market shares flip. We test whether branchial mediator entropy $\mathcal{D}_B(t)$ and critical-pair non-confluence $\chi_{\mathrm{NC}}(t)$ anticipate currency collapse earlier than trailing $H_{\mathrm{med}}(t)$.
+    \item \textbf{Space--Time Duality of Liquidity and Memory (Kocherlakota in the Causal Graph):} Kocherlakota \cite{kocherlakota1998money} proved in static equilibrium that money is technologically equivalent to a public record of past actions (memory), and Wallace \cite{wallace1998dictum} emphasized that money arises specifically where recordkeeping is imperfect. In multicomputational geometry, this theorem acquires a literal \emph{space--time duality}: \textbf{commodity money} is a \emph{spatial} state object (an anonymous token carried in the present spatial hypergraph), whereas \textbf{credit} is a \emph{timelike/causal} operation (traversing the past causal graph up to causal horizon depth $L_{\mathrm{causal}}$ to verify a counterparty's past contributions). We let both settlement technologies compete endogenously across the $(L_{\mathrm{causal}}, c_{\mathrm{verify}})$ phase plane and on small-world modular networks.
+\end{enumerate}
+
+\section{Pillar I: Branchial Early Warning Signals of Currency Collapse}
+
+\subsection{Exact 2-Step Multiway Cones in \texttt{hgevolve} and Forward Observables}
+
+Consider a decentralized $K$-good Kiyotaki--Wright barter economy where each agent of type $k \in \{1,\dots,K\}$ produces commodity $G_k$ and consumes $G_{(k \bmod K)+1}$. In exact hypergraph rewriting (\texttt{hgevolve} \cite{hgevolve2026}), restricting admissible mediation transitions via arity-10 foliation tags $[g,\dots,g]$ for an active set of allowed mediators $\mathcal{M} \subseteq \mathcal{G}$ allows exact computation of the 2-step multiway cone rooted at any state $S(t)$. As Figure~\ref{fig:ews-roc}b shows, when only one mediator is active ($|\mathcal{M}| = 1$), the initial state has $0$ competing branch pairs and minimal branchial edges ($3$ in $K=3$; $0$ in $K=4$); opening $|\mathcal{M}| = 2, 3, 4$ competing mediators causes exact 2-step branchial edges to jump sharply ($3 \to 10 \to 21$ in $K=3$; $0 \to 2 \to 7 \to 16$ in $K=4$).
+
+In large zero-oracle divisible-inventory economies ($K=5, N=20$, $m=4$ agents/type, exact Krichevsky--Trofimov + prequential Student-$t$ MDL acceptance rules \cite{krichevsky1981performance,grunwald2007minimum} with $1{:}1$ cold start, equalized noise $0.45$, $\beta=5.0, \tau=0.05, W=80$), we evaluate the counterfactual 1-step branching cone rooted at the instantaneous state $S(t)$ every $50$ steps (\texttt{src/branchial\_ews.py}). Let $\mathcal{E}(S(t))$ be the set of all unilateral mediation events $(u, v, g_{\mathrm{pay}} \to g_{\mathrm{want}})$ physically executable from $S(t)$, each weighted by its instantaneous local acceptance probability $p_e = P_{\mathrm{MDL}}(g_{\mathrm{pay}}, g_{\mathrm{want}} \mid H(t)) > 0.02$:
+\begin{itemize}
+    \item \textbf{Counterfactual Branchial Mediator Entropy $\mathcal{D}_B(t)$:}
+    \begin{equation}
+        \mathcal{D}_B(t) = -\frac{1}{\log_2 K}\sum_{g \in \mathcal{G}} \tilde{w}_g(t)\log_2 \tilde{w}_g(t),
+        \qquad
+        \tilde{w}_g(t) = \frac{\sum_{e \in \mathcal{E}(S(t)),\, \mathrm{med}(e)=g} p_e}{\sum_{e \in \mathcal{E}(S(t))} p_e}. \label{eq:db}
+    \end{equation}
+    \item \textbf{Overlapping Critical-Pair Non-Confluence Rate $\chi_{\mathrm{NC}}(t)$:} Disjoint rewrite events commute trivially; competing events sharing an agent $a \in \mathcal{A}$ (overlapping redexes in the hypergraph) while proposing \emph{distinct} mediators $\mathrm{med}(e_1) \neq \mathrm{med}(e_2)$ constitute non-confluent critical pairs splitting the multiway foliation:
+    \begin{equation}
+        \chi_{\mathrm{NC}}(t) = \frac{\sum_{a \in \mathcal{A}} \left[ \left(\sum_{e \ni a} p_e\right)^2 - \sum_{g \in \mathcal{G}} \left(\sum_{e \ni a,\, \mathrm{med}(e)=g} p_e\right)^2 \right]}{\sum_{a \in \mathcal{A}} \left(\sum_{e \ni a} p_e\right)^2}. \label{eq:nc}
+    \end{equation}
+\end{itemize}
+Both $\mathcal{D}_B(t)$ and $\chi_{\mathrm{NC}}(t)$ are compared directly against the standard backward-looking macroscopic entropy $H_{\mathrm{med}}(t)$ computed over the trailing $60$ realized mediations.
+
+\subsection{Currency Collapse Benchmark ($n=40$ Crises vs.\ $n=40$ Stable Controls)}
+
+Each simulation runs for $3{,}000$ steps. During $t < 1{,}000$, the economy self-organizes an incumbent num\'eraire $g_{\mathrm{inc}}$ without shocks. Starting at $t_{\mathrm{shock}} = 1{,}000$, in the $40$ crisis runs, $g_{\mathrm{inc}}$ undergoes a gradual ramp of mean-reverting Ornstein--Uhlenbeck supply-dilution shocks ($\sigma(t)$ ramping linearly from $0.25\,\sigma_{\max}$ to $\sigma_{\max} = 1.8$ over $900$ steps), while the $40$ paired control runs experience zero shocks. Realized collapse $t_{\mathrm{collapse}}$ is defined as the first sample $t \ge t_{\mathrm{shock}}$ where $g_{\mathrm{inc}}$'s trailing share drops below $50\%$.
+
+Results (Table~\ref{tab:ews} and Figures~\ref{fig:ews-traj}--\ref{fig:ews-roc}):
+\begin{enumerate}
+    \item \textbf{Zero false collapses in controls:} $21/40$ ($52.5\%$) of shocked economies undergo realized currency collapse (all with $\ge 250$ steps of pre-collapse ramp), versus $0/40$ ($0.0\%$) of stable controls.
+    \item \textbf{Branchial observables peak $\sim 240\text{--}300$ steps before collapse:} Within $[t_{\mathrm{shock}}, t_{\mathrm{collapse}}+100]$, trailing macroscopic entropy $H_{\mathrm{med}}(t)$ peaks virtually \emph{at} collapse ($t_{\mathrm{peak}} - t_{\mathrm{collapse}} = -38.1 \pm 23.6$ steps). By contrast, counterfactual branchial entropy $\mathcal{D}_B(t)$ peaks at \textbf{$-297.6 \pm 69.3$ steps before collapse} (paired vs.\ $H_{\mathrm{med}}$: $t = -3.45$, $10{,}000$-draw permutation $p_{\mathrm{perm}} = 0.0021$), and critical-pair non-confluence $\chi_{\mathrm{NC}}(t)$ peaks at \textbf{$-240.5 \pm 73.2$ steps} ($t = -2.60, p_{\mathrm{perm}} = 0.0155$).
+    \item \textbf{Strong pre-collapse discrimination (transparent ROC-AUC comparison):} Measured as baseline-subtracted anomalies relative to $t < t_{\mathrm{shock}}$ at fixed lead horizon $\Delta t = t - t_{\mathrm{collapse}}$, both branchial indicators achieve high crisis discrimination well before collapse ($\Delta t = -100$: $\mathrm{AUC}(\Delta\chi_{\mathrm{NC}}) = 0.923$, $\mathrm{AUC}(\Delta\mathcal{D}_B) = 0.898$; $\Delta t = -200$: $0.812$ and $0.807$). Transparently, trailing $\Delta H_{\mathrm{med}}$ also achieves high ROC-AUC along the gradual ramp ($0.989$ at $-100$, $0.863$ at $-200$) because minor non-incumbent trades begin trickling in during the ramp before peaking at $\Delta t \approx 0$. The distinct contribution of the multicomputational observables is therefore \emph{bifurcation timing}: $\mathcal{D}_B$ and $\chi_{\mathrm{NC}}$ reach their structural peak $\sim 200\text{--}260$ steps \emph{before} the macroscopic entropy peak, pinpointing when the underlying multiway foliation loses confluence.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Branchial Early Warning Signal benchmark ($K=5, N=20$, $n=40$ shocked runs yielding $21$ collapses vs.\ $n=40$ stable controls with $0$ collapses).}
+\label{tab:ews}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Observable & $t_{\mathrm{peak}} - t_{\mathrm{collapse}}$ & $p_{\mathrm{perm}}$ vs.\ $H_{\mathrm{med}}$ & AUC ($-50$) & AUC ($-100$) & AUC ($-150$) & AUC ($-200$) \\
+\midrule
+Branchial $\mathcal{D}_B(t)$     & $-297.6 \pm 69.3$ & $0.0021$ & $0.837$ & $0.898$ & $0.862$ & $0.807$ \\
+Non-Confluence $\chi_{\mathrm{NC}}(t)$ & $-240.5 \pm 73.2$ & $0.0155$ & $0.828$ & $0.923$ & $0.848$ & $0.812$ \\
+Trailing $H_{\mathrm{med}}(t)$   & $-38.1 \pm 23.6$  & ---      & $1.000$ & $0.989$ & $0.925$ & $0.863$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_cg_branchial_ews_trajectories.pdf}
+\caption{Multicomputational Early Warning Signals of currency collapse ($n=21$ collapsed crises). (a) Collapse-aligned anomaly trajectories showing counterfactual $\Delta\mathcal{D}_B$ and $\Delta\chi_{\mathrm{NC}}$ surging well before $\Delta t=0$. (b) Peak anticipation timing relative to collapse: branchial observables peak $200\text{--}260$ steps earlier than trailing $H_{\mathrm{med}}$ ($p_{\mathrm{perm}} = 0.0021$ and $0.0155$).}
+\label{fig:ews-traj}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_cg_ews_roc_and_hgevolve_cone.pdf}
+\caption{(a) Pre-collapse crisis discrimination ROC-AUC across lead horizons $\Delta t \in [-300, -50]$. (b) Exact 2-step \texttt{hgevolve} multiway cone expansion ($K=3$ and $K=4$) as competing mediators enter the active foliation.}
+\label{fig:ews-roc}
+\end{figure}
+
+\section{Pillar II: Space--Time Duality of Money and Credit in Causal Graphs}
+
+\subsection{Formalizing Kocherlakota's ``Money is Memory'' via Causal Light Cones}
+
+We next let \emph{spatial commodity money} compete endogenously against \emph{causal-graph credit} inside the same decentralized economy (\texttt{src/kocherlakota\_duality.py}). Every completed transaction between agents $a$ and $b$ appends a causal link to a sliding causal adjacency graph (last $M_c$ interactions per agent) and updates zero-sum social ledger balances ($\sum_i B_i(t) \equiv 0$).
+
+When a unilateral-want encounter occurs ($u$ wants $g_{\mathrm{want}}$ held by $v$, while $v$ does not desire $u$'s held good $g_{\mathrm{pay}}$):
+\begin{enumerate}
+    \item \textbf{Causal-Graph Credit (Past Light Cone):} Seller $v$ queries the recent causal graph for a shortest causal path of length $d_{\mathrm{causal}}(u, v) \le L_{\mathrm{causal}}$ linking $u$'s recent contributions to $v$. If such a path exists and $B_u > B_{\min}$ ($B_{\min} = -3$), credit is verifiable at causal inspection cost $c_{\mathrm{credit}} = c_{\mathrm{verify}} \cdot d_{\mathrm{causal}}(u, v)$. If $d_{\mathrm{causal}} > L_{\mathrm{causal}}$ (anonymous stranger beyond $v$'s causal horizon), credit is unfeasible ($c_{\mathrm{credit}} = \infty$).
+    \item \textbf{Spatial Commodity Money (Present Hypergraph):} Alternatively, $u$ can settle anonymously by transferring physical token $g_{\mathrm{pay}}$ in the present spatial state, incurring seller holding/illiquidity cost $c_{\mathrm{money}} = c_{\mathrm{carry}} + \max(0, 0.80(1 - \mathrm{cov}(g_{\mathrm{pay}}))) - 0.30(\mathrm{cov}(g_{\mathrm{pay}}) - \mathrm{cov}(g_{\mathrm{want}}))$ ($c_{\mathrm{carry}} = 0.35$).
+    \item \textbf{Endogenous Local Selection:} When credit is feasible, seller $v$ chooses causal credit with logistic probability $P_{\mathrm{credit}} = \sigma\bigl(\beta_c (c_{\mathrm{money}} - c_{\mathrm{credit}})\bigr)$ ($\beta_c = 10$); otherwise $v$ accepts $g_{\mathrm{pay}}$ as spatial money with probability $\sigma\bigl(\beta_m(\mathrm{cov}(g_{\mathrm{pay}}) - \mathrm{cov}(g_{\mathrm{want}}))\bigr)$ ($\beta_m = 24$).
+\end{enumerate}
+
+\subsection{2D Space--Time Phase Diagram ($K=5, N=20$, $16$ Seeds/Cell)}
+
+Figure~\ref{fig:phase} and Table~\ref{tab:koch} map the full $4 \times 6$ phase plane over $L_{\mathrm{causal}} \in \{0,1,2,3\}$ and $c_{\mathrm{verify}} \in \{0.02, 0.12, 0.25, 0.45, 0.65, 0.90\}$ ($2{,}500$ steps, $16$ seeds/cell):
+\begin{itemize}
+    \item \textbf{Spatial Commodity Money Phase ($L=0$ or $c_{\mathrm{verify}} = 0.90$):} Without causal reach ($L=0$), settlement is $100.0\%$ spatial commodity money ($H_{\mathrm{mon}} = 0.630 \pm 0.018$, consumption rate $0.01039 \pm 0.00022$). Even with deep causal reach ($L=3$), prohibitive verification cost ($c_{\mathrm{verify}} = 0.90$) collapses credit to $13.2\%$ and restores $86.8\%$ spatial money dominance ($H_{\mathrm{mon}} = 0.593$).
+    \item \textbf{Causal Credit Phase ($L=3, c_{\mathrm{verify}} = 0.02$):} Deep, low-cost causal memory drives causal credit to \textbf{$87.5 \pm 0.4\%$} of unilateral settlements, dissolving the spatial monetary convention ($H_{\mathrm{mon}}: 0.630 \to 0.773$) while lifting real physical consumption by \textbf{$+74.8\%$} ($0.01039 \to 0.01815 \pm 0.00028$ per agent-step) by eliminating indirect mediation frictions.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Selected slices of the 2D Kocherlakota Space--Time Phase Diagram ($K=5, N=20$, $n=16$ seeds/cell, $c_{\mathrm{carry}} = 0.35$).}
+\label{tab:koch}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{rrrrrr}
+\toprule
+$L_{\mathrm{causal}}$ & $c_{\mathrm{verify}}$ & Causal Credit \% & Spatial Money \% & $H_{\mathrm{mon}}$ & Real Cons.\ Rate \\
+\midrule
+0 & 0.02 & $0.0 \pm 0.0\%$  & $100.0 \pm 0.0\%$ & $0.630 \pm 0.018$ & $0.01039 \pm 0.00022$ \\
+1 & 0.02 & $43.3 \pm 1.9\%$ & $56.7 \pm 1.9\%$  & $0.772 \pm 0.029$ & $0.01228 \pm 0.00015$ \\
+2 & 0.02 & $70.1 \pm 1.0\%$ & $29.9 \pm 1.0\%$  & $0.804 \pm 0.016$ & $0.01497 \pm 0.00033$ \\
+3 & 0.02 & $87.5 \pm 0.4\%$ & $12.5 \pm 0.4\%$  & $0.773 \pm 0.026$ & $0.01815 \pm 0.00028$ \\
+\midrule
+3 & 0.45 & $54.0 \pm 1.5\%$ & $46.0 \pm 1.5\%$  & $0.844 \pm 0.021$ & $0.01451 \pm 0.00027$ \\
+3 & 0.90 & $13.2 \pm 0.8\%$ & $86.8 \pm 0.8\%$  & $0.593 \pm 0.013$ & $0.01153 \pm 0.00021$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_cg_kocherlakota_phase_diagram.pdf}
+\caption{Space--Time Duality of Money and Credit ($K=5, N=20$, $16$ seeds/cell). (a) 2D phase diagram of causal credit share over $(L_{\mathrm{causal}}, c_{\mathrm{verify}})$. (b) Real consumption welfare jumps $+74.8\%$ as cheap causal memory replaces spatial commodity money.}
+\label{fig:phase}
+\end{figure}
+
+\subsection{Space--Time Coexistence on Small-World Networks}
+
+Real economies rarely sit at pure credit or pure cash; instead, credit coexists with anonymous money. We test this on two sparse $3$-regular clusters ($K=4, N=16$, $M_c = 4$, $c_{\mathrm{verify}} = 0.05$, $20$ seeds) where each step samples either a local network edge (probability $1 - p_{\mathrm{stranger}}$) or a random stranger encounter (probability $p_{\mathrm{stranger}}$). Figure~\ref{fig:coex}a ($p_{\mathrm{stranger}} = 0.35$) demonstrates crisp \textbf{space--time stratification}:
+\begin{itemize}
+    \item Across $L_{\mathrm{causal}} \in \{1, 2, 3, 4\}$, aggregate credit rises smoothly from $29.4\%$ to $58.6\%$ (with consumption rising $+26.2\%$ from $0.01209$ to $0.01526$).
+    \item Conditioned on encounters \emph{inside} the past causal cone ($d_{\mathrm{causal}} \le L$), causal credit handles $46.4\% \to 60.9\%$ of settlements; conditioned on encounters \emph{outside} the past causal cone ($d_{\mathrm{causal}} > L$, strangers), anonymous spatial money handles \textbf{$100.0\%$} of settlements.
+    \item Sweeping $p_{\mathrm{stranger}} \in [0, 1]$ at $L=1$ (Figure~\ref{fig:coex}b) shifts the economy from a credit-rich local village ($39.7\%$ credit at $p=0$) into a mixed monetary regime ($29.4\text{--}33.8\%$ credit at $p=0.35\text{--}1.0$, where frequent random encounters in a finite $N=16$ population still rebuild short $1$-hop causal links while nearly doubling consumption from $0.0104$ to $0.0200$).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_cg_spacetime_coexistence.pdf}
+\caption{Endogenous space--time coexistence on sparse $3$-regular small-world networks ($K=4, N=16$, $20$ seeds). (a) Causal credit settles causally close partners ($d \le L$) while anonymous spatial money handles $100\%$ of causally distant strangers ($d > L$). (b) Settlement mix across stranger-encounter fraction $p_{\mathrm{stranger}}$ at $L=1$.}
+\label{fig:coex}
+\end{figure}
+
+\section{Discussion}
+
+Together, these two pillars demonstrate that multicomputational geometry provides genuine analytical and predictive content for monetary theory beyond standard single-trajectory ABMs:
+\begin{enumerate}
+    \item \textbf{Branchial space encodes latent fragility:} Because counterfactual multiway cones evaluate all competing local rewrites simultaneously from $S(t)$, branchial mediator entropy $\mathcal{D}_B(t)$ and overlapping critical-pair non-confluence $\chi_{\mathrm{NC}}(t)$ peak $240\text{--}300$ steps before realized currency collapse and $200\text{--}260$ steps before trailing macroscopic entropy $H_{\mathrm{med}}(t)$ ($p_{\mathrm{perm}} \le 0.0155$).
+    \item \textbf{Causal light cones govern the boundary between money and credit:} Framing Kocherlakota's memory equivalence on an explicit causal graph yields a quantitative 2D phase diagram in $(L_{\mathrm{causal}}, c_{\mathrm{verify}})$ and reproduces the endogenous coexistence of local causal credit and anonymous spatial money across strangers.
+\end{enumerate}
+
+Future work will embed both mechanisms simultaneously inside a single unified \texttt{hgevolve} multi-token + credit-hyperedge ruleset, allowing direct testing of whether expanding causal credit horizons dampens branchial early-warning divergence during currency crises.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

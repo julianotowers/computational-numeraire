@@ -1,0 +1,203 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+
+\newtheorem{remark}{Remark}
+
+\title{Money as Observer-Induced Computational Reducibility:\\
+Multi-Token Hypergraph Rewriting, Branchial Null Models,\\
+and Zero-Oracle Num\'eraire Emergence}
+
+\author{Juliano Torres\thanks{Independent working preprint. Contact: \texttt{julianotorres2025@gmail.com}. Code, companion Wolfram Language package (\texttt{barter\_multicomputation.wl}), datasets, and automated tests: \url{https://github.com/julianotowers/computational-numeraire}.}}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In multicomputational models of decentralized exchange \cite{wolfram2021multicomputation}, money and prices are hypothesized to emerge as coarse-grained coordinate systems constructed by computationally bounded observers to carve pockets of \emph{computational reducibility} out of an irreducible multiway web of transactions. Testing this conjecture quantitatively requires separating genuine emergent order from generic pruning artifacts. We build an executable, falsifiable framework spanning two scales: (1) an exact micro-scale \emph{multi-token hypergraph rewriting system} in \texttt{HypergraphRewritingEngine} (\texttt{hgevolve}) \cite{hgevolve2026} and Wolfram Language (\texttt{barter\_multicomputation.wl}), where divisible portfolios are multisets of arity-3 hyperedges and rational exchange ratios ($q_{\mathrm{pay}}:q_{\mathrm{want}} \in \{1{:}1, 2{:}1, 1{:}2, 3{:}1, 1{:}3, 3{:}2, 2{:}3\}$) arise natively as multiway rewrite events; and (2) its macroscopic many-token zero-oracle limit, where bounded observers score candidate coordinate systems via an exact, strictly Kraft-valid Krichevsky--Trofimov (KT) + prequential Student-$t$ Minimum Description Length (MDL) code. Five verified results emerge: (i) using genuine paired random-derangement replicates ($n=30$, zero pseudoreplication) plus a $K=6$ search-budget sweep ($B \in \{180, 360, 600\}$, $n=20$), we measure how much branchial contraction is a generic selectivity artifact: $1/K$ random pruning accounts for $77.3\%$ ($K=4$) to $90\text{--}98\%$ ($K=6$) of raw branchial contraction, with genuine additional monetary condensation at $K=4$ ($-25.6\%, p_{\mathrm{perm}} = 0.0009$) but not at $K=6$ across all budgets ($p \in [0.16, 0.61]$); (ii) in pure multiway hypergraph evolution ($3 \times 3$, $257{,}210$ events, $11.9\text{M}$ branchial edges), physical harvest scarcity $y=(3,2,1)$ spontaneously orders emergent rational log-prices ($v_3 > v_2 > v_1$: $\bar{r}_{12}=-0.613$, $\bar{r}_{13}=-0.886$, $\bar{r}_{23}=-0.073$) and elevates the highest-divisibility commodity $G_1$ to $67.5\%$ of multiway mediation (vs.\ exact $1{:}1{:}1$ symmetry under $y=(2,2,2)$); (iii) as a topological sanity check, star-hub markets enforce exact \emph{Multi-Token Hub Absorption} ($M(G_2) = 0$ across $49{,}941$ rational trades); (iv) in the macroscopic zero-oracle limit ($K=5, N=20$, $20$ paired seeds, $1{:}1$ cold start, equalized noise $0.45$), MDL observers condense into a $99.9\%$ star with $+14.85 \pm 0.75\text{ bits}$ of pure KT reducibility (stable across $R_0 \in \{2,10,50\}$ and $T_{\mathrm{steps}} \in \{2500,5000,10000\}$), eliminating arbitrage cycles in $80\%$ of runs ($b_1=0$) and cutting conditional arbitrage curvature fourfold ($1.347 \to 0.340$); and (v) under randomized supply-volatility shocks ($n=80$ paired seeds), MDL observers reject unstable coordinate foliations far more effectively than pure frequency conformity ($20/80$ vs.\ $36/80$ at $(6,0.12)$, McNemar $p=0.0139$) while raising real consumption ($p_{\mathrm{Holm}} \le 0.0125$), and sparse $3$-regular networks ($|O_1|=8<16$ on bridges) exhibit regional coordinate splitting governed by finite causal horizons.
+\end{abstract}
+
+\section{Introduction}
+
+In the multicomputational paradigm \cite{wolfram2020class,gorard2020some,wolfram2021multicomputation}, complex systems are modeled as asynchronous rewrites on relational hypergraphs. Rather than following a single deterministic trajectory, local rewrite events generate a \emph{multiway graph} of alternative execution histories, a \emph{causal graph} recording event dependencies, and a \emph{branchial graph} measuring divergence across concurrent branches. A central ruliological principle is that macroscopic laws and stable reference frames do not reside in the raw microscopic rules alone; they arise when \emph{computationally bounded observers} coarse-grain an irreducible multiway system into pockets of \emph{computational reducibility}.
+
+Wolfram \cite{wolfram2021multicomputation} sketched an intriguing economic instance of this principle: in a decentralized economy of asynchronous transactions, \emph{money} plays the role of an observer-constructed coordinate system that compresses $O(K^2)$ bilateral exchange relations into $O(K)$ values, while arbitrage opportunities correspond to non-zero holonomy (path dependence) across exchange cycles. Remarkably, this multicomputational intuition mirrors a century of monetary economics---from Menger's saleability \cite{menger1892origin}, Ostroy and Starr's informational decentralization \cite{ostroy1974money}, Alchian's verification costs \cite{alchian1977why}, Kiyotaki and Wright's search equilibria \cite{kiyotaki1989money}, Kocherlakota's memory equivalence \cite{kocherlakota1998money}, and Sims's rational inattention \cite{sims2003implications}, to Dubey, Sahi, and Shubik's mechanism-design theorem \cite{dubey2018money} proving that for $K > 3$ commodities only the star, cycle, and complete graphs are complexity-minimal, with the star uniquely minimizing any positively weighted sum of time and price complexity for sufficiently large $K$.
+
+Yet turning this analogy into rigorous science requires solving three concrete technical challenges:
+\begin{enumerate}
+    \item \textbf{Native rational exchange ratios inside hypergraph rewriting:} Earlier unit-barter graphs allow only 1:1 swaps, leaving prices outside the rewriting system. We extend the hypergraph rules in \texttt{hgevolve} \cite{hgevolve2026} and a companion Wolfram Language package (\texttt{barter\_multicomputation.wl}) to \emph{multi-token multisets} where rational exchange ratios $q_{\mathrm{pay}}:q_{\mathrm{want}}$ arise natively as multi-edge rewrite events.
+    \item \textbf{Null-tested branchial diagnostics without pseudoreplication:} Any selective foliation or \texttt{BestFirst} cost function reduces branchial edges trivially by pruning branches. We construct a paired genuine-replicate null model ($n=30$ random derangements + random pivots) and sweep search budgets ($B \in \{180, 360, 600\}$) to measure exactly when coherent monetary foliations condense branchial space \emph{beyond} generic $1/K$ pruning---and honestly document where they do not.
+    \item \textbf{Formalizing observer reducibility via exact MDL in the many-token limit:} To connect micro-scale multiway rewriting ($K=3,4$) to large decentralized populations ($N=20, 24$, $n=80$ seeds), we formalize observer reducibility using an exact, strictly Kraft-valid Krichevsky--Trofimov (KT) + prequential Student-$t$ Minimum Description Length (MDL) code \cite{krichevsky1981performance,grunwald2007minimum}, proving falsifiable separation between stability-seeking MDL observers and pure popularity conformity under supply-volatility shocks.
+\end{enumerate}
+
+\section{Multi-Token Hypergraph Rewriting Rules}
+
+\subsection{Disjoint-Arity Relational Encoding}
+
+Consider a generalized Kiyotaki--Wright barter cycle with $K \ge 3$ commodities $\mathcal{G} = \{G_1,\dots,G_K\}$ and $K$ producer-consumer agents $\{A_1,\dots,A_K\}$. Each agent of type $k \in \{1,\dots,K\}$ produces $y_k \in \{1,2,3\}$ physical tokens of commodity $G_k$ per harvest and consumes $G_{(k \bmod K)+1}$.
+
+To represent this economy purely as an unlabeled relational hypergraph in \texttt{hgevolve} and \texttt{WolframModel}, we partition structural roles across pairwise-disjoint hyperedge arities:
+\begin{itemize}
+    \item \textbf{Arity 2} $[a, b]$: directed market-access relation (agent $a$ may meet agent $b$).
+    \item \textbf{Arity 3} $[a, g, a]$: one discrete physical token of commodity $g$ held by agent $a$ (portfolios are native multisets of arity-3 hyperedges).
+    \item \textbf{Arity 4} $[a, w, w, a]$: uniform consumption-desire relation (agent $a$ wants $w$).
+    \item \textbf{Arity 5} $[g_1, g_2, g_1, g_2, g_1]$: explicit distinctness ($g_1 \neq g_2$), blocking vacuous self-swaps inside the matcher.
+    \item \textbf{Arity 6} $[g_k, x, x, x, x, x]$: good identity anchors (multiplicity $k$ with unique auxiliary vertices per good $G_k$), invisible to all rewrite rules yet preventing \texttt{Full} isomorphism canonicalization from permuting distinct good labels.
+    \item \textbf{Arities 7, 8, 9}: physical harvest anchors $[a, w, p, a, a, a, a]$ ($y=1$), $[a, w, p, p, a, a, a, a]$ ($y=2$), and $[a, w, p, p, p, a, a, a, a]$ ($y=3$).
+\end{itemize}
+
+\subsection{Monetary-Neutral Consumption and Rational-Ratio Rewrite Rules}
+
+State transitions are governed by three harvest-replenishment rules (one per harvest multiplicity $y \in \{1,2,3\}$) and a symmetric family of multi-token bilateral trade rules indexed by rational ratios $(q_{\mathrm{pay}}, q_{\mathrm{want}}) \in \mathcal{R} = \{(1,1), (2,1), (1,2), (3,1), (1,3), (3,2), (2,3)\}$:
+\begin{align}
+&\text{\textbf{Harvest ($y=2$ shown):}} \nonumber \\
+&\quad \{[a,w,a],\; [a,w,p,p,a,a,a,a]\} \;\longrightarrow\; \{[a,p,a],\; [a,p,a],\; [a,w,p,p,a,a,a,a]\}, \label{eq:harvest} \\
+&\text{\textbf{Multi-Token Trade ($q_{\mathrm{pay}}:q_{\mathrm{want}}$):}} \nonumber \\
+&\quad \{[a,b],\; \underbrace{[a,g_1,a],\dots}_{q_{\mathrm{pay}}\text{ tokens}},\; \underbrace{[b,g_2,b],\dots}_{q_{\mathrm{want}}\text{ tokens}},\; [a,g_2,g_2,a],\; [g_1,g_2,g_1,g_2,g_1]\} \nonumber \\
+&\quad \longrightarrow\; \{[a,b],\; \underbrace{[a,g_2,a],\dots}_{q_{\mathrm{want}}\text{ tokens}},\; \underbrace{[b,g_1,b],\dots}_{q_{\mathrm{pay}}\text{ tokens}},\; [a,g_2,g_2,a],\; [g_1,g_2,g_1,g_2,g_1]\}. \label{eq:mt-trade}
+\end{align}
+Every firing of Rule~\eqref{eq:mt-trade} delivers $q_{\mathrm{want}}$ tokens of buyer $a$'s desired good $g_2$ against $q_{\mathrm{pay}}$ tokens of $g_1$, natively realizing the discrete rational exchange ratio $p = q_{\mathrm{pay}}/q_{\mathrm{want}}$ ($\log p = \log(q_{\mathrm{pay}}/q_{\mathrm{want}})$) inside the multiway event graph. When seller $b$ does not desire $g_1$ ($w(b) \neq g_1$), the event is a \emph{mediation event} using $g_1$ as an endogenous medium of exchange.
+
+\subsection{Topological Sanity Check: Multi-Token Hub Absorption}
+
+\begin{remark}[Multi-Token Hub Absorption Check]\label{rem:hub}
+In any $K$-agent ($K \ge 2$) loopless star market centered at hub $h$ (every arity-2 edge $[u,v]$ satisfies $u=h$ or $v=h$) evolving under Rules~\eqref{eq:harvest}--\eqref{eq:mt-trade} for arbitrary rational ratios $\mathcal{R} \subset \mathbb{Z}_+^2$ and arbitrary initial token multisets $C(u) \ge 1$, if commodity $g_w$ is uniquely desired by $h$ ($w(h) = g_w$ and $w(v) \neq g_w$ for all leaves $v \neq h$), then $M(g_w) = 0$ identically. This follows immediately by enumerating the three possible roles of hub $h$ and leaf $v$ in Rule~\eqref{eq:mt-trade}: (1) if $h$ buys $g_2 = g_w$, arity-5 distinctness enforces $g_1 \neq g_w$; (2) if leaf $v$ buys $g_2 = w(v) \neq g_w$ and pays $g_1 = g_w$ to $h$, both parties receive their desired goods (double coincidence, not mediation); and (3) if $v$ pays $g_1 \neq g_w$, no tokens of $g_w$ are transferred as a mediator. We use this exact structural invariant as a zero-error verification check on the multi-token matcher.
+\end{remark}
+
+\section{Micro-Scale Multiway Results in \texttt{hgevolve}}
+
+\subsection{Emergent Rational Pricing, Divisibility Selection, and Branchial Explosion}
+
+Table~\ref{tab:mt} and Figure~\ref{fig:fig1} summarize exact canonicalized multiway evolutions (\texttt{Full} canonicalization) in \texttt{hgevolve} across three $3 \times 3$ multi-token configurations:
+\begin{enumerate}
+    \item \textbf{Symmetric multi-token baseline ($y=(2,2,2)$, exact uncapped $3$ steps):} Produces $159$ canonical states, $8{,}004$ events ($5{,}604$ trades across $6$ distinct rational ratios), and $91{,}554$ branchial edges with \emph{exact symmetry}: $M(G_1) = M(G_2) = M(G_3) = 1{,}132$ ($H_{\mathrm{med}} = 1.0000$).
+    \item \textbf{Physical scarcity $y=(3,2,1)$ ($4$ steps, cap $120$ states/step, seed $42$):} Without any price equation or observer bias, pure multiway combinatorics generates $257{,}210$ events ($221{,}233$ multi-token trades) and \textbf{$11{,}899{,}077$ branchial edges}---illustrating the explosive branchial irreducibility of uncoordinated multi-token barter. Averaging realized log-ratios across all $221\text{k}$ multiway trades recovers the exact physical scarcity ordering $v_3 > v_2 > v_1$: $\bar{r}_{12} = -0.613$ ($v_2/v_1 \approx 1.85$, true $3/2 = 1.50$), $\bar{r}_{13} = -0.886$ ($v_3/v_1 \approx 2.43$, true $3/1 = 3.00$), and $\bar{r}_{23} = -0.073$ ($\bar{\kappa}_{\mathrm{real}} = 0.200$). Simultaneously, the most divisible commodity $G_1$ ($3$ tokens/harvest) captures \textbf{$67.5\%$ of all multiway mediation} ($44{,}952$ vs.\ $6{,}274$ for $G_2$ and $15{,}351$ for $G_3$)---a purely combinatorial realization of Menger's divisibility/saleability mechanism \cite{menger1892origin}.
+    \item \textbf{Star-hub verification of Remark~\ref{rem:hub} ($y=(3,2,1)$, hub $A_1$ wants $G_2$):} Across $49{,}941$ rational multi-token trades ($1.75\text{M}$ branchial edges), mediation splits between $G_1$ ($26{,}076$) and $G_3$ ($19{,}605$) while $M(G_2) = \mathbf{0}$ identically, with $\bar{\kappa}_{\mathrm{real}}$ dropping to $0.080$.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Multi-token rational-ratio multiway evolutions in \texttt{hgevolve} ($K=3$, rules Eq.~\eqref{eq:harvest}--\eqref{eq:mt-trade}).}
+\label{tab:mt}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Configuration & States & Trades & Branchial Edges & $M(G_1)$ & $M(G_2)$ & $M(G_3)$ & $H_{\mathrm{med}}$ & $\bar{\kappa}_{\mathrm{real}}$ \\
+\midrule
+Complete, $y=(2,2,2)$ (3 steps, exact) & 159 & 5,604   & 91,554     & 1,132  & 1,132 & 1,132  & 1.000 & 0.279 \\
+Complete, $y=(3,2,1)$ (4 steps, cap)   & 228 & 221,233 & 11,899,077 & 44,952 & 6,274 & 15,351 & 0.752 & 0.200 \\
+Star Hub, $y=(3,2,1)$ (4 steps, cap)   & 181 & 49,941  & 1,745,625  & 26,076 & \textbf{0} & 19,605 & 0.622 & 0.080 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_w_multitoken_hypergraph.pdf}
+\caption{Multi-token hypergraph rewriting in \texttt{hgevolve} ($K=3$). (a) Spectrum of realized rational exchange ratios across $221{,}233$ multiway trade events under physical harvests $y=(3,2,1)$. (b) Exact symmetry under $y=(2,2,2)$, spontaneous divisibility selection of $G_1$ ($67.5\%$) under $y=(3,2,1)$, and exact Hub Absorption ($M(G_2)=0$) on the star hub.}
+\label{fig:fig1}
+\end{figure}
+
+\subsection{Paired Branchial Null Decomposition and $K=6$ Budget Sensitivity}
+
+A common pitfall in multicomputational studies is attributing any drop in branchial edges under a biased foliation to emergent order, when selective pruning alone reduces branching. To test this rigorously without pseudoreplication, we draw $n=30$ paired random \emph{derangement} initial states (exact unit supply, zero initial coincidence) and random pivot goods $g_s^* \in \mathcal{G}$ in \texttt{hgevolve} ($12$ steps, \texttt{BestFirst}, $c_{\mathrm{consume}}=0.05$, $c_{\mathrm{low}}=0.55$, $c_{\mathrm{high}}=1.70$) across three arms on the identical initial state: \texttt{unpruned\_baseline}, \texttt{random\_pruning\_null} (each mediation transition hashed per seed to pay $c_{\mathrm{low}}$ with exact probability $1/K$), and \texttt{monetary\_pivot} (mediations via $g_s^*$ pay $c_{\mathrm{low}}$).
+
+Table~\ref{tab:null} and Figure~\ref{fig:fig2} reveal an instructive, sharply bounded picture:
+\begin{itemize}
+    \item \textbf{At $K=4$ ($B=180, n=30$):} Random $1/4$ pruning explains $77.3\%$ of total branchial contraction ($0.2719 \to 0.1452$), while coherent single-good routing supplies a genuine additional \textbf{$-25.6\%$ reduction} ($0.1452 \to 0.1080$, paired $t=-3.67$, $10{,}000$-draw Monte Carlo sign-flip $p_{\mathrm{perm}} = 0.0009$) alongside higher consumption share ($76.0\% \to 83.3\%, p_{\mathrm{perm}} = 0.0002$) and lower causal density ($0.9289$ vs.\ $0.9607, p_{\mathrm{perm}} = 0.0001$).
+    \item \textbf{At $K=6$ ($B=180\dots 600$):} Random $1/6$ pruning explains $89.9\text{--}97.6\%$ of branchial contraction, and the residual difference between coherent money and random pruning is \textbf{not statistically significant} at $B=180$ ($-4.6\%, p_{\mathrm{perm}} = 0.63$, with consumption share reversing to $66.0\%$ vs.\ $70.0\%, p_{\mathrm{perm}} = 0.0014$). Crucially, tripling the search budget across $B \in \{180, 360, 600\}$ ($n=20$ paired derangements, Figure~\ref{fig:fig2}b) confirms that this null persists ($p_{\mathrm{perm}} = 0.61, 0.16, 0.49$): at larger $K$, \texttt{BestFirst} uncanonicalized tree exploration is dominated by generic selectivity pruning rather than single-good coherence.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Paired genuine-replicate \texttt{hgevolve} branchial decomposition ($n=30$ derangements at $B=180$) and $K=6$ search-budget sensitivity ($n=20$ derangements at $B \in \{180, 360, 600\}$).}
+\label{tab:null}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Case ($K, B, n$) & Unpruned & Null ($1/K$) & Monetary & Prune \% & Rel.\ vs.\ Null & $p_{\mathrm{perm}}$ (Br.) & $p_{\mathrm{perm}}$ (Cons.) \\
+\midrule
+$K=4, B=180, n=30$ & $0.2719 \pm 0.0128$ & $0.1452 \pm 0.0099$ & $0.1080 \pm 0.0062$ & $77.3\%$ & $-25.6\%$ & $0.0009$ & $0.0002$ ($+$) \\
+$K=6, B=180, n=30$ & $0.4048 \pm 0.0110$ & $0.1400 \pm 0.0115$ & $0.1335 \pm 0.0083$ & $97.6\%$ & $-4.6\%$  & $0.629$  & $0.0014$ ($-$) \\
+\midrule
+$K=6, B=180, n=20$ & $0.3956$ & $0.1394$ & $0.1306$ & $96.6\%$ & $-6.4\%$  & $0.613$ & $0.0033$ ($-$) \\
+$K=6, B=360, n=20$ & $0.3469$ & $0.1181$ & $0.0924$ & $89.9\%$ & $-21.8\%$ & $0.155$ & $0.694$ \\
+$K=6, B=600, n=20$ & $0.2723$ & $0.1131$ & $0.1024$ & $93.7\%$ & $-9.4\%$  & $0.491$ & $0.215$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_w_branchial_null_and_budget.pdf}
+\caption{Empirical boundary of branchial diagnostics in \texttt{hgevolve}. (a) Paired genuine-replicate decomposition ($n=30$ derangements) at $K=4$ vs.\ $K=6$. (b) $K=6$ search-budget sweep ($B \in \{180, 360, 600\}$, $n=20$ paired derangements) showing that generic $1/6$ pruning remains dominant across budgets.}
+\label{fig:fig2}
+\end{figure}
+
+\section{Macroscopic Many-Token Limit: Observer-Induced Computational Reducibility}
+
+Because exhaustive multiway graphs explode beyond $10^7$ branchial edges already at $K=3, 4$ steps (Table~\ref{tab:mt}), studying large decentralized populations ($K=5, N=20\text{--}24$, $T_{\mathrm{steps}} = 2{,}500\text{--}10{,}000$) requires taking the macroscopic many-token limit of Rules~\eqref{eq:harvest}--\eqref{eq:mt-trade}, where discrete token counts $q_{\mathrm{pay}}, q_{\mathrm{want}}$ become divisible portfolios $x_a \in \mathbb{R}_+^K$ and each agent acts as a \emph{computationally bounded local observer} sampling a single causal history along random edges of the market graph $G = (\mathcal{A}, E)$ (zero global \texttt{BestFirst} selector).
+
+\subsection{Exact Kraft-Valid Observer Reducibility Metric (KT + Student-$t$ MDL)}
+
+Each observer $a$ maintains a finite causal memory window $H_a$ of the last $W=80$ trade tuples $(g_i, g_j, r_{ij})$ observed within causal horizon radius $r \in \{0, 1, 2\}$ ($O_0 = \{u,v\}$, $O_1 = \{u,v\}\cup\mathcal{N}_G(u)\cup\mathcal{N}_G(v)$, $O_2 = \mathcal{A}$). We formalize observer computational reducibility via an exact two-component MDL code contrasting the $M = \binom{K}{2}$ bilateral description against a candidate $O(K)$ star coordinate system $g^* \in \mathcal{G}$:
+\begin{enumerate}
+    \item \textbf{Exact Krichevsky--Trofimov (KT) sparse graph code} \cite{krichevsky1981performance}:
+    \begin{equation}
+        \mathcal{L}_{\mathrm{KT}}(n; M) = -\log_2\!\left(\frac{\Gamma(M/2)}{\Gamma(T+M/2)}\prod_{m=1}^M \frac{\Gamma(n_m+1/2)}{\Gamma(1/2)}\right),
+    \end{equation}
+    which satisfies $\sum 2^{-\mathcal{L}_{\mathrm{KT}}} = 1.000000000000$ identically. The star model specifies $g^*$, the count $k_{\mathrm{ex}}$ of active off-star pairs, their exact subset, and runs exact KT over $M_{\mathrm{act}} = (K-1)+k_{\mathrm{ex}}$ active categories---guaranteeing zero false positives on diffuse barter ($-2.58$ to $-7.46\text{ bits}$ across $K=3\dots 8$) and pure $O(K^2)\to O(K)$ compression when $k_{\mathrm{ex}} = 0$.
+    \item \textbf{Prequential Student-$t$ price code} \cite{grunwald2007minimum}: causally predicts realized log-ratios $r_t$ via an EWMA tracker ($\eta=0.30$) with exact Student-$t$ predictive variance ($\alpha_0=1.5, \beta_0=0.01, \delta=0.02$). Each newly opened price channel initializes via a proper $50/50$ mixture (uniform over the half-open box $[-R_0/2, R_0/2)$, exponential tail outside, Kraft-valid over $\mathbb{R}$ within $4 \times 10^{-4}\%$ Riemann error and translation-invariant inside the box). Total reducibility decomposes additively as $\Delta\mathcal{L}_{\mathrm{tot}} = \Delta\mathcal{L}_{\mathrm{struct}} + \Delta\mathcal{L}_{\mathrm{init}} + \Delta\mathcal{L}_{\mathrm{track}}$.
+\end{enumerate}
+
+\paragraph{Zero-Oracle Local Rules.}
+Hidden physical harvest scales $y_k(t) = e^{-\log v_k(t)}$ ($v_k^{(0)} = 1 + 0.65(k-1) + 0.12(k-1)^2$) are never read by agents. Seller $v$ accepts unilateral mediation offer $g_{\mathrm{pay}}$ over $g_{\mathrm{want}}$ via $P_{\mathrm{MDL}} = \sigma\bigl(\beta((\mathcal{L}_{\mathrm{tot}}^{\mathrm{star}}(g_{\mathrm{want}}|H_v) - \mathcal{L}_{\mathrm{tot}}^{\mathrm{star}}(g_{\mathrm{pay}}|H_v))/|H_v| - \tau)\bigr)$ (contrasted with \texttt{popularity}, \texttt{shuffled}, \texttt{fixed\_random}, and a pricing-frame ablation \texttt{star\_price\_random}). Accepted encounters negotiate via local bid--ask midpoint bargaining from a $1{:}1$ cold start ($0.0$) driven by raw physical stock scarcity $\log(x_{u,g_{\mathrm{pay}}}/x_{v,g_{\mathrm{want}}})$ with equalized estimation noise $0.45$ across all pricing frames ($m_s = 0.35, \gamma_{\mathrm{inv}} = 0.22$).
+
+\subsection{Emergence of Stable Coordinate Foliations and Finite Causal Horizons}
+
+Figures~\ref{fig:fig3}--\ref{fig:fig4} synthesize the verified macroscopic results (complete numerical tables archived in the companion dataset \texttt{summary\_metrics\_v5.json}):
+\begin{enumerate}
+    \item \textbf{Pure KT reducibility and causal confluence in exchange space (Figure~\ref{fig:fig3}):} On symmetric zero-oracle $K=5, N=20$ markets ($20$ paired seeds), \texttt{mdl\_unified} ($\beta=6, \tau=0.20$) self-organizes into a $99.9\%$ star ($H_{\mathrm{med}} = 0.008$), achieving $+14.85 \pm 0.75\text{ bits}$ of \emph{pure KT structural reducibility} (total $+14.75 \pm 1.05\text{ bits}$ or $+0.035\text{ bits/trade}$, stable across $R_0 \in \{2, 10, 50\}$ from $+14.69$ to $+16.68\text{ bits}$ and growing to $+17.64\text{ bits}$ at $T_{\mathrm{steps}} = 10{,}000$, with stationary $H_{\mathrm{med}}(t) < 0.05$ from the second decile onward). An $80$-seed zero-oracle symmetry audit in $K=4, N=16$ confirms unbiased emergence across non-unit fundamentals ($\chi^2 = 3.10, p = 0.376$). Arbitrage holonomy is eliminated topologically ($b_1 = 0$ closed triangles) in $16/20$ ($80\%$) of runs (conditional $\bar{\kappa}_{\mathrm{cond}} = 0.340$ vs.\ $1.347$ in $p=0.5$ barter; unconditional $\bar{\kappa}_{\mathrm{real}} = 0.068$, elevenfold below the \texttt{star\_price\_random} frame control at $0.751$, $p_{\mathrm{perm}} = 0.0001$), while zero-oracle fixed-grid price RMSE over all $10$ pairs drops from $0.865$ to $0.544 \pm 0.021$ and descriptive bits per consumed unit fall by $29.0\%$ ($8.79 \to 6.24$).
+    \item \textbf{Observer selection of stable foliations under volatility (Figure~\ref{fig:fig4}a):} When a randomly rotated commodity $g_{\mathrm{trap}} \in \{G_1\dots G_5\}$ receives $+4$ extra producers and mean-reverting supply-dilution shocks ($\sigma=0.70$, $n=80$ paired seeds, matched $(\beta,\tau)$), pure \texttt{popularity} locks onto the unstable foliation in $36/80$ ($45.0\%$) of runs at $(6, 0.12)$, whereas \texttt{mdl\_unified} cuts unstable lock-in nearly in half to $20/80$ ($25.0\%$, Fisher $p=0.0126$, Holm $p_{\mathrm{Holm}}=0.0503$, paired McNemar $27$ vs.\ $11$, $p=0.0139$) while sustaining strictly higher real physical consumption at both matched parameter pairs ($+6.9\%$ at $(6,0.12)$, $p_{\mathrm{Holm}}=0.0012$; $+4.9\%$ at $(8,0.15)$, $p_{\mathrm{Holm}}=0.0125$).
+    \item \textbf{Finite causal horizons on modular networks (Figure~\ref{fig:fig4}b):} On two self-sufficient sparse $3$-regular clusters ($K=4, N=16$, $20$ seeds, $|O_1|=8<16$ on every bridge preventing $r=1$ global broadcast), measuring splits strictly on executed regional mediations eliminates $r=2$ tautologies (the $\beta=0$ null retains $19/20$ splits at $r=2$). As observer causal horizons expand from private ($r=0$) to local ($r=1$) to global ($r=2$), \texttt{mdl\_unified} unifies distinct regional coordinate systems ($16/20 \to 10/20 \to 4/20$), mirroring Mundell's optimum currency areas \cite{mundell1961theory} as a causal-horizon phenomenon.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_w_observer_reducibility_limit.pdf}
+\caption{Macroscopic many-token limit ($K=5, N=20$, $20$ paired seeds, zero oracle). (a) Per-trade observer reducibility $\Delta\mathcal{L}_{\mathrm{tot}}/T$ with pure KT structural gain annotated. (b) Twentyfold collapse of arbitrage holonomy $\bar{\kappa}_{\mathrm{real}}$ relative to bilateral barter and elevenfold relative to the \texttt{star\_price\_random} frame control.}
+\label{fig:fig3}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_w_foliation_stability_and_horizons.pdf}
+\caption{Observer foliation selection and finite causal horizons. (a) Randomized-trap falsification ($n=80$ paired seeds, matched $\beta,\tau$): MDL observers reject volatile foliations and preserve higher real consumption. (b) Sparse $3$-regular two-cluster networks ($K=4, N=16, |O_1|=8<16$ on bridges, $20$ seeds): regional coordinate splits decline monotonically as causal horizon $r$ expands.}
+\label{fig:fig4}
+\end{figure}
+
+\section{Discussion}
+
+Treating decentralized exchange as a multi-token hypergraph rewriting system bridges Wolfram's multicomputational observer paradigm \cite{wolfram2021multicomputation} with mechanism-design and search-theoretic monetary economics \cite{kiyotaki1989money,kocherlakota1998money,dubey2018money}:
+\begin{itemize}
+    \item At the \textbf{microscopic multiway level} (\texttt{hgevolve} / \texttt{WolframModel}), rational exchange ratios and divisibility-driven mediation emerge natively from token-multiset rewriting, and topological constraints such as Hub Absorption (Remark~\ref{rem:hub}) serve as exact sanity checks. At the same time, our paired derangement null test establishes an important methodological discipline for multicomputational research: raw branchial contraction must always be decomposed against selectivity-matched random pruning ($77\%$ to $98\%$ of naive contraction is generic pruning; genuine coherence effects emerge at $K=4$ but vanish at $K=6$ even at budget $600$).
+    \item At the \textbf{macroscopic observer level}, formalizing computational reducibility via exact KT + prequential Student-$t$ MDL resolves the identification ambiguity of unit barter: bounded observers jointly self-organize a $99.9\%$ star medium of exchange and a zero-oracle coherent unit of account, reject volatile coordinate foliations that trap pure conformity, and maintain separate regional coordinates whenever causal horizons remain shorter than inter-cluster bridges.
+\end{itemize}
+
+All Python/\texttt{hgevolve} simulation modules, the companion Wolfram Language rule package, figure generators, machine-readable JSON summaries, and automated \texttt{pytest} verification suites are organized for full reproducibility.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
